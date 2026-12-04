@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      display: flex;
+    
+    }
+    .fundo{
+      background-color: rgb(58, 55, 55);
+      width: 200px;
+    }
+  </style>
+</head>
+
+<body>
+  <div>
+    <h1>Lista de Tarefas</h1>
+    <input type="text" placeholder="escreva sua tarefa...">
+    <button id="botao">enviar</button>
+    <ul id="pai"></ul>
+  </div>
+  <div>
+    <div class="fundo">a
+      <div class="botao">a</div>
+    </div>
+  </div>
+
+  <script>
+
+    let botao = document.querySelector("#botao");
+    botao.addEventListener("click", () => {
+
+      let input = document.querySelector("input");
+      let valuedoinput = input.value;
+      if (input.value == "") {
+        alert("Escreva uma tarefa !")
+        return;
+      }
+      let paili = document.querySelector("#pai");
+      let filhos = document.createElement("li");
+      paili.appendChild(filhos);
+      filhos.textContent = valuedoinput;
+
+      input.value = ""
+    })
+
+
+  </script>
+</body>
+
+</html>

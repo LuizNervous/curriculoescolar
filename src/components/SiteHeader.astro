@@ -1,0 +1,291 @@
+---
+import { profile } from '../data/profile';
+
+const pathname = Astro.url.pathname;
+
+const navItems = [
+  { href: '/', label: 'Início' },
+  { href: '/experiencia', label: 'Experiência' },
+  { href: '/contato', label: 'Contato' },
+];
+
+function isActive(href: string) {
+  if (href === '/') return pathname === '/' || pathname === '';
+  return pathname === href || pathname === `${href}/`;
+}
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="/" class="brand" aria-label="Ir para o início">
+      <span class="brand-badge" aria-hidden="true">{profile.shortMark}</span>
+      <span class="brand-name">{profile.firstName}</span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="Navegação principal">
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          class:list={['nav-link', { 'is-active': isActive(item.href) }]}
+          aria-current={isActive(item.href) ? 'page' : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="header-actions">
+      <a
+        href={profile.githubUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="github-pill"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+        </svg>
+        <span>GitHub</span>
+      </a>
+
+      <button
+        type="button"
+        class="mobile-toggle"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label="Abrir menu de navegação"
+        data-menu-toggle
+      >
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-drawer" id="mobile-menu" hidden data-mobile-drawer>
+    <nav class="container mobile-nav" aria-label="Navegação mobile">
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          class:list={['mobile-link', { 'is-active': isActive(item.href) }]}
+          aria-current={isActive(item.href) ? 'page' : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
+      <a
+        href={profile.githubUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="mobile-link mobile-external"
+      >
+        GitHub ({profile.githubHandle})
+      </a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: rgba(247, 249, 252, 0.86);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1.5px solid var(--line);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 72px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.12rem;
+    letter-spacing: -0.02em;
+  }
+
+  .brand-badge {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: var(--cobalt);
+    color: var(--lime);
+    font-size: 0.92rem;
+    font-weight: 800;
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    transition: transform 0.2s var(--ease-out), background-color 0.2s ease;
+  }
+
+  .brand:hover .brand-badge {
+    transform: rotate(-4deg) scale(1.05);
+    background: var(--ink);
+    color: var(--lime);
+  }
+
+  .desktop-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+  }
+
+  .nav-link {
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    padding: 0.52rem 1.05rem;
+    border-radius: 999px;
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .nav-link:hover {
+    color: var(--cobalt);
+    background: var(--cobalt-soft);
+  }
+
+  .nav-link.is-active {
+    background: var(--lime);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .github-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.56rem 0.95rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    border: 1.5px solid var(--ink);
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out), background-color 0.2s ease;
+  }
+
+  .github-pill:hover {
+    background: var(--cobalt);
+    color: var(--surface);
+    border-color: var(--cobalt);
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--lime);
+  }
+
+  .mobile-toggle {
+    display: none;
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--ink);
+    background: var(--surface);
+    cursor: pointer;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .mobile-toggle .bar {
+    width: 20px;
+    height: 2px;
+    background: var(--ink);
+    border-radius: 2px;
+    transition: transform 0.25s var(--ease-out);
+  }
+
+  .mobile-toggle[aria-expanded='true'] .bar:first-child {
+    transform: translateY(4px) rotate(45deg);
+  }
+
+  .mobile-toggle[aria-expanded='true'] .bar:last-child {
+    transform: translateY(-4px) rotate(-45deg);
+  }
+
+  .mobile-drawer {
+    border-top: 1.5px solid var(--line);
+    background: var(--surface);
+    padding-block: 1rem 1.25rem;
+  }
+
+  .mobile-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .mobile-link {
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    color: var(--ink);
+    border: 1.5px solid transparent;
+  }
+
+  .mobile-link.is-active {
+    background: var(--lime);
+    border-color: var(--ink);
+  }
+
+  .mobile-external {
+    color: var(--cobalt);
+    border-color: var(--line-cobalt);
+    background: var(--cobalt-soft);
+    margin-top: 0.25rem;
+  }
+
+  @media (max-width: 760px) {
+    .desktop-nav,
+    .github-pill {
+      display: none;
+    }
+
+    .mobile-toggle {
+      display: inline-flex;
+    }
+  }
+</style>
+
+<script>
+  function setupHeaderMenu() {
+    const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+    const drawer = document.querySelector<HTMLElement>('[data-mobile-drawer]');
+    if (!toggle || !drawer || toggle.dataset.bound === 'true') return;
+
+    toggle.dataset.bound = 'true';
+    toggle.addEventListener('click', () => {
+      const nextOpen = toggle.getAttribute('aria-expanded') !== 'true';
+      toggle.setAttribute('aria-expanded', String(nextOpen));
+      toggle.setAttribute('aria-label', nextOpen ? 'Fechar menu de navegação' : 'Abrir menu de navegação');
+      drawer.hidden = !nextOpen;
+    });
+
+    drawer.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        toggle.setAttribute('aria-expanded', 'false');
+        drawer.hidden = true;
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', setupHeaderMenu);
+</script>

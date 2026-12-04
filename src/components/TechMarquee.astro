@@ -1,0 +1,119 @@
+---
+interface Props {
+  items?: string[];
+  tone?: 'light' | 'cobalt';
+}
+
+const {
+  items = [
+    'IFPR Campus Assis Chateaubriand',
+    'React',
+    'Astro',
+    'Node.js',
+    'SQL',
+    'Figma',
+    'IFHub',
+    'PFC Guia Assis',
+    'UI/UX e Acessibilidade',
+  ],
+  tone = 'light',
+} = Astro.props;
+---
+
+<div class:list={['tech-marquee', `marquee-${tone}`]} aria-hidden="true">
+  <div class="marquee-track">
+    <div class="marquee-group">
+      {items.map((item) => (
+        <span class="marquee-item">
+          <span class="marquee-dot"></span>
+          <span>{item}</span>
+        </span>
+      ))}
+    </div>
+    <div class="marquee-group">
+      {items.map((item) => (
+        <span class="marquee-item">
+          <span class="marquee-dot"></span>
+          <span>{item}</span>
+        </span>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style>
+  .tech-marquee {
+    overflow: hidden;
+    border-bottom: 1.5px solid var(--line);
+    padding-block: 0.85rem;
+    user-select: none;
+  }
+
+  .marquee-light {
+    background: var(--cobalt-soft);
+    color: var(--cobalt-deep);
+  }
+
+  .marquee-cobalt {
+    background: var(--cobalt);
+    color: var(--surface);
+    border-top: 1.5px solid var(--ink);
+    border-bottom: 1.5px solid var(--ink);
+  }
+
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marqueeScroll 32s linear infinite;
+    will-change: transform;
+  }
+
+  .tech-marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+
+  .marquee-group {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    padding-right: 2rem;
+  }
+
+  .marquee-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.94rem;
+    white-space: nowrap;
+  }
+
+  .marquee-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--cobalt);
+    transform: rotate(45deg);
+    flex-shrink: 0;
+  }
+
+  .marquee-cobalt .marquee-dot {
+    background: var(--lime);
+  }
+
+  @keyframes marqueeScroll {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track {
+      animation: none;
+    }
+  }
+</style>

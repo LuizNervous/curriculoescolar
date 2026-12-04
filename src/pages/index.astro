@@ -1,0 +1,1290 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ParticleStage from '../components/ParticleStage.astro';
+import AmbientBackdrop from '../components/AmbientBackdrop.astro';
+import TechMarquee from '../components/TechMarquee.astro';
+import { profile, projects, skills } from '../data/profile';
+
+const initialProject = projects[0];
+const initialSkill = skills[0];
+const projectMap = Object.fromEntries(projects.map((p) => [p.id, p]));
+---
+
+<BaseLayout
+  title="Luiz Gustavo | Vitrine Acadêmica de TI"
+  description="Portfólio e vitrine acadêmica de Luiz Gustavo Castro Neves — IFPR Campus Assis Chateaubriand. Projetos web em React, Astro, Node.js, SQL e Figma."
+>
+  <!-- HERO COM PARTÍCULAS INTERATIVAS ATRÁS DA FRASE DE ABERTURA -->
+  <section class="hero-stage" data-hero-stage>
+    <ParticleStage containerSelector="[data-hero-stage]" />
+
+    <div class="hero-veil" aria-hidden="true"></div>
+
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <div class="hero-tag hero-enter" style="--delay: 40ms">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>IFPR Campus Assis Chateaubriand</span>
+        </div>
+
+        <h1 class="hero-title hero-enter" style="--delay: 110ms">
+          Oi, sou o Luiz Gustavo.
+        </h1>
+
+        <p class="hero-subtitle hero-enter" style="--delay: 180ms">
+          Estudante do Técnico em Informática criando interfaces, ferramentas web e projetos de
+          código aberto que tiram boas ideias da gaveta.
+        </p>
+
+        <div class="hero-actions hero-enter" style="--delay: 250ms">
+          <a href="#projetos" class="btn btn-primary">Explorar projetos</a>
+          <a href="/contato" class="btn btn-outline">Falar comigo</a>
+        </div>
+
+        <dl class="hero-facts hero-enter" style="--delay: 320ms">
+          <div>
+            <dt>Formação atual</dt>
+            <dd>2º ano técnico, rumo ao 3º</dd>
+          </div>
+          <div>
+            <dt>Stack principal</dt>
+            <dd>React, Astro, Node.js, SQL e Figma</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="hero-portrait-wrap hero-enter" style="--delay: 160ms">
+        <figure class="portrait-card" data-tilt-card>
+          <div class="portrait-frame">
+            <img
+              src="/imagens/luiz.png"
+              alt="Retrato em preto e branco de Luiz Gustavo"
+              width="480"
+              height="720"
+              fetchpriority="high"
+            />
+          </div>
+          <figcaption class="portrait-sticker">
+            <span class="sticker-value">990 dias</span>
+            <span class="sticker-label">de inglês no Duolingo</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="container hero-hud hero-enter" style="--delay: 380ms">
+      <div class="hud-speed">
+        <span class="hud-dot" aria-hidden="true"></span>
+        <span class="hud-label">Órbita interativa</span>
+        <output class="speedometer" data-speedometer aria-label="Velocidade da animação">1.00×</output>
+      </div>
+      <p class="hud-hint">Mova o cursor para girar e segure no fundo para concentrar a nuvem</p>
+    </div>
+  </section>
+
+  <TechMarquee tone="light" />
+
+  <!-- PALCO INTERATIVO DE PROJETOS -->
+  <section class="band projects-band" id="projetos">
+    <AmbientBackdrop variant="waves" />
+    <div class="container section-content">
+      <div class="band-header">
+        <div>
+          <span class="mark-cobalt">Vitrine em destaque</span>
+          <h2 class="band-title" style="margin-top: 0.75rem;">Projetos nascidos no IFPR</h2>
+        </div>
+        <p class="band-lead">
+          Cada projeto resolve um problema real do dia a dia escolar e local. Selecione um item para
+          explorar os detalhes, a stack e os links.
+        </p>
+      </div>
+
+      <div class="project-stage" data-project-stage>
+        <div class="project-selector" role="tablist" aria-label="Lista de projetos em destaque">
+          {projects.map((project, index) => (
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${project.id}`}
+              aria-selected={index === 0 ? 'true' : 'false'}
+              aria-controls={`panel-${project.id}`}
+              class:list={['project-tab', 'card-interactive', { 'is-active': index === 0 }]}
+              data-project-tab={project.id}
+            >
+              <span class="tab-top">
+                <span class="tab-category">{project.category}</span>
+                <span class="tab-status">{project.status}</span>
+              </span>
+              <span class="tab-name">{project.name}</span>
+              <span class="tab-tagline">{project.tagline}</span>
+            </button>
+          ))}
+        </div>
+
+        <div class="project-viewer">
+          {projects.map((project, index) => (
+            <article
+              id={`panel-${project.id}`}
+              role="tabpanel"
+              aria-labelledby={`tab-${project.id}`}
+              class:list={['viewer-panel', 'card-interactive', `tone-${project.accentTone}`, { 'is-active': index === 0 }]}
+              hidden={index !== 0}
+              data-project-panel={project.id}
+            >
+              <div class="browser-chrome">
+                <div class="browser-dots" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+                <span class="browser-address">{project.previewDomain}</span>
+                <span class="browser-year">{project.year}</span>
+              </div>
+
+              <div class="viewer-banner">
+                <div class="banner-head">
+                  <h3>{project.name}</h3>
+                  <span class="banner-chip">{project.status}</span>
+                </div>
+                <ul class="banner-highlights">
+                  {project.previewHighlights.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="viewer-body">
+                <p class="viewer-summary">{project.summary}</p>
+                <div class="problem-callout">
+                  <p class="problem-label">Por que criei</p>
+                  <p>{project.problemSolved}</p>
+                </div>
+
+                <div class="viewer-stack" aria-label="Tecnologias utilizadas">
+                  {project.stack.map((tech) => (
+                    <span class="stack-pill">{tech}</span>
+                  ))}
+                </div>
+
+                <div class="viewer-links">
+                  {project.liveUrl && (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn btn-primary"
+                    >
+                      Abrir projeto no ar
+                    </a>
+                  )}
+                  {project.repoUrl && (
+                    <a
+                      href={project.repoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn btn-outline"
+                    >
+                      {project.liveUrl ? 'Ver código no GitHub' : 'Ver projetos no GitHub'}
+                    </a>
+                  )}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BANCADA INTERATIVA DE STACK -->
+  <section class="band stack-band grid-paper" id="stack">
+    <AmbientBackdrop variant="circuit" />
+    <div class="container section-content">
+      <div class="band-header">
+        <div>
+          <span class="mark-lime">O que eu uso no dia a dia</span>
+          <h2 class="band-title" style="margin-top: 0.75rem;">Bancada de tecnologias</h2>
+        </div>
+        <div class="filter-group" role="group" aria-label="Filtrar tecnologias por área">
+          <button type="button" class="filter-btn is-active" data-stack-filter="all">Tudo</button>
+          <button type="button" class="filter-btn" data-stack-filter="frontend">Front-end</button>
+          <button type="button" class="filter-btn" data-stack-filter="backend">Back-end e Dados</button>
+          <button type="button" class="filter-btn" data-stack-filter="design">Design e Fluxo</button>
+        </div>
+      </div>
+
+      <div class="stack-layout">
+        <div class="stack-grid" data-stack-grid>
+          {skills.map((skill, index) => (
+            <button
+              type="button"
+              class:list={['skill-tile', 'card-interactive', { 'is-selected': index === 0 }]}
+              data-skill-id={skill.id}
+              data-skill-group={skill.group}
+              data-skill-name={skill.name}
+              data-skill-label={skill.groupLabel}
+              data-skill-summary={skill.summary}
+              data-skill-projects={skill.usedIn.join(',')}
+              aria-pressed={index === 0 ? 'true' : 'false'}
+            >
+              <span class="skill-group">{skill.groupLabel}</span>
+              <span class="skill-name">{skill.name}</span>
+            </button>
+          ))}
+        </div>
+
+        <aside class="skill-inspector card-interactive" aria-live="polite" data-skill-inspector>
+          <span class="inspector-badge" data-inspector-group>{initialSkill.groupLabel}</span>
+          <h3 class="inspector-title" data-inspector-title>{initialSkill.name}</h3>
+          <p class="inspector-summary" data-inspector-summary>{initialSkill.summary}</p>
+
+          <div class="inspector-projects" data-inspector-projects>
+            <p class="inspector-subtitle">Aplicado nestes projetos</p>
+            <div class="inspector-links" data-inspector-links>
+              {initialSkill.usedIn.map((pid) => (
+                <button type="button" class="jump-project-chip" data-jump-project={pid}>
+                  {projectMap[pid]?.name}
+                </button>
+              ))}
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAIXA AZUL COBALTO: TRAJETÓRIA E CONSTÂNCIA -->
+  <section class="band cobalt-band">
+    <div class="container cobalt-grid">
+      <div class="cobalt-copy">
+        <span class="cobalt-pill">Vida acadêmica no IFPR</span>
+        <h2>Construindo hoje no 2º ano, já de olho nos próximos desafios.</h2>
+        <p>
+          Além das disciplinas técnicas, participei da Mostra do Curso de Informática reunindo os
+          projetos da turma e, no próximo ano letivo, vou integrar um projeto focado em
+          redação e gêneros textuais.
+        </p>
+        <div class="cobalt-actions">
+          <a href="/experiencia" class="btn btn-on-blue">Ver linha do tempo completa</a>
+          <a href="/contato" class="btn btn-ghost-on-blue">Mandar uma mensagem</a>
+        </div>
+      </div>
+
+      <div class="cobalt-stats">
+        <div class="stat-box stat-lime card-interactive">
+          <p class="stat-number">{profile.duolingoDays}</p>
+          <p class="stat-caption">dias seguidos praticando inglês no Duolingo</p>
+        </div>
+        <div class="stat-box card-interactive">
+          <p class="stat-number">Inglês</p>
+          <p class="stat-caption">Nível intermediário com certificado concluído</p>
+        </div>
+        <div class="stat-box card-interactive">
+          <p class="stat-number">3 entregas</p>
+          <p class="stat-caption">IFHub, PFC Guia Assis e site da Mostra do IFPR</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* ===== HERO ===== */
+  .hero-stage {
+    position: relative;
+    overflow: hidden;
+    background: var(--paper);
+    border-bottom: 1.5px solid var(--line);
+    padding-top: clamp(2.5rem, 6vw, 4.75rem);
+    padding-bottom: clamp(1.5rem, 3vw, 2.25rem);
+    cursor: grab;
+  }
+
+  .hero-stage.is-holding {
+    cursor: grabbing;
+  }
+
+  .hero-veil {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 24% 46%, rgba(247, 249, 252, 0.56) 0%, rgba(247, 249, 252, 0.16) 40%, rgba(247, 249, 252, 0) 72%),
+      linear-gradient(180deg, rgba(247, 249, 252, 0.08) 0%, rgba(247, 249, 252, 0) 68%, rgba(247, 249, 252, 0.72) 100%);
+  }
+
+  .hero-grid {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.75fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+  }
+
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.42rem 0.9rem;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-bottom: 1.35rem;
+    box-shadow: 3px 3px 0 var(--lime);
+  }
+
+  .pulse-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--cobalt);
+    box-shadow: 0 0 0 3px rgba(200, 255, 46, 0.9);
+  }
+
+  .hero-title {
+    font-size: clamp(2.85rem, 6.2vw, 5rem);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    color: var(--ink);
+    max-width: 11ch;
+    text-shadow: 0 2px 18px rgba(247, 249, 252, 0.85);
+  }
+
+  .hero-subtitle {
+    margin-top: 1.35rem;
+    font-size: clamp(1.06rem, 1.65vw, 1.24rem);
+    color: var(--ink);
+    max-width: 48ch;
+    text-shadow:
+      0 0 18px rgba(247, 249, 252, 0.96),
+      0 1px 6px rgba(247, 249, 252, 0.96);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    margin-top: 1.9rem;
+  }
+
+  .hero-facts {
+    margin-top: 2.35rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem 2.25rem;
+    padding: 0.95rem 1.25rem;
+    background: rgba(247, 249, 252, 0.84);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(11, 27, 59, 0.14);
+    border-radius: var(--radius-md);
+  }
+
+  .hero-facts dt {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--cobalt-deep);
+    margin-bottom: 0.2rem;
+  }
+
+  .hero-facts dd {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  /* Portrait card */
+  .hero-portrait-wrap {
+    justify-self: end;
+    width: min(100%, 340px);
+  }
+
+  .portrait-card {
+    position: relative;
+    transition: transform 0.28s var(--ease-out);
+    transform-style: preserve-3d;
+  }
+
+  .portrait-frame {
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 2.5px solid var(--ink);
+    background: var(--ink);
+    box-shadow: 12px 12px 0 var(--cobalt);
+    aspect-ratio: 3 / 4;
+  }
+
+  .portrait-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  .portrait-sticker {
+    position: absolute;
+    left: -20px;
+    bottom: 22px;
+    display: flex;
+    flex-direction: column;
+    padding: 0.75rem 1rem;
+    background: var(--lime);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-sm);
+    box-shadow: 4px 4px 0 var(--ink);
+    transform: rotate(-2deg);
+  }
+
+  .sticker-value {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+
+  .sticker-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-top: 0.2rem;
+  }
+
+  /* Hero interactive speedometer HUD */
+  .hero-hud {
+    position: relative;
+    z-index: 2;
+    margin-top: clamp(2.25rem, 4.5vw, 3.5rem);
+    padding-top: 1.1rem;
+    border-top: 1px solid rgba(11, 27, 59, 0.14);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+  }
+
+  .hud-speed {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    padding: 0.36rem 0.9rem;
+  }
+
+  .hud-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--lime);
+    border: 1.5px solid var(--ink);
+  }
+
+  .hud-label {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .speedometer {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--cobalt);
+    min-width: 3.6ch;
+    text-align: right;
+  }
+
+  .hud-hint {
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+  }
+
+  /* Single orchestrated entrance in the hero */
+  .hero-enter {
+    animation: heroRise 0.7s var(--ease-out) both;
+    animation-delay: var(--delay, 0ms);
+  }
+
+  @keyframes heroRise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* ===== PROJECTS INTERACTIVE STAGE ===== */
+  .projects-band {
+    position: relative;
+    overflow: hidden;
+    background: var(--surface);
+    border-bottom: 1.5px solid var(--line);
+  }
+
+  .section-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .project-stage {
+    display: grid;
+    grid-template-columns: minmax(260px, 0.88fr) minmax(0, 1.32fr);
+    gap: 1.75rem;
+    align-items: start;
+  }
+
+  .project-selector {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .project-tab {
+    text-align: left;
+    padding: 1.25rem 1.3rem;
+    background: var(--paper);
+    border: 2px solid var(--line);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+    box-shadow: 0 0 0 transparent;
+  }
+
+  .project-tab:hover {
+    border-color: var(--cobalt);
+    background: var(--surface);
+    transform: translateX(6px) translateY(-2px);
+    box-shadow: 5px 5px 0 var(--cobalt-soft);
+  }
+
+  .project-tab.is-active {
+    background: var(--surface);
+    border-color: var(--ink);
+    box-shadow: 6px 6px 0 var(--lime);
+    transform: translateX(6px);
+  }
+
+  .tab-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .tab-category {
+    color: var(--cobalt);
+  }
+
+  .tab-status {
+    padding: 0.16rem 0.55rem;
+    border-radius: 999px;
+    background: var(--cobalt-soft);
+    color: var(--cobalt-deep);
+    font-size: 0.76rem;
+    transition: background-color var(--card-dur) var(--card-ease), color var(--card-dur) var(--card-ease);
+  }
+
+  .project-tab.is-active .tab-status {
+    background: var(--lime);
+    color: var(--ink);
+  }
+
+  .tab-name {
+    font-family: var(--font-display);
+    font-size: 1.32rem;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .tab-tagline {
+    font-size: 0.92rem;
+    color: var(--ink-muted);
+    line-height: 1.45;
+  }
+
+  /* Project Viewer */
+  .viewer-panel {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: 8px 8px 0 var(--cobalt);
+    animation: panelSwap 0.45s var(--card-ease);
+  }
+
+  .viewer-panel:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 10px 10px 0 var(--cobalt);
+  }
+
+  @keyframes panelSwap {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.99);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .browser-chrome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1.15rem;
+    background: var(--surface);
+    border-bottom: 1.5px solid var(--line);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .browser-dots {
+    display: inline-flex;
+    gap: 6px;
+  }
+
+  .browser-dots span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1.5px solid var(--ink);
+  }
+
+  .browser-dots span:nth-child(1) {
+    background: var(--cobalt);
+  }
+
+  .browser-dots span:nth-child(2) {
+    background: var(--lime);
+  }
+
+  .browser-dots span:nth-child(3) {
+    background: var(--paper);
+  }
+
+  .browser-address {
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .viewer-banner {
+    padding: 1.6rem 1.7rem;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .tone-cobalt .viewer-banner {
+    background: var(--cobalt);
+    color: var(--surface);
+  }
+
+  .tone-lime .viewer-banner {
+    background: var(--lime);
+    color: var(--ink);
+  }
+
+  .tone-ink .viewer-banner {
+    background: var(--ink);
+    color: var(--surface);
+  }
+
+  .banner-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .banner-head h3 {
+    font-size: clamp(1.55rem, 2.5vw, 2rem);
+    color: inherit;
+  }
+
+  .banner-chip {
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 0.28rem 0.75rem;
+    border-radius: 999px;
+    border: 1.5px solid currentColor;
+  }
+
+  .banner-highlights {
+    list-style: none;
+    display: grid;
+    gap: 0.5rem;
+    font-size: 0.94rem;
+  }
+
+  .banner-highlights li {
+    position: relative;
+    padding-left: 1.25rem;
+  }
+
+  .banner-highlights li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.56em;
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    background: var(--lime);
+  }
+
+  .tone-lime .banner-highlights li::before {
+    background: var(--cobalt);
+  }
+
+  .viewer-body {
+    padding: 1.7rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .viewer-summary {
+    font-size: 1.02rem;
+    color: var(--ink);
+  }
+
+  .problem-callout {
+    padding: 1.05rem 1.2rem;
+    background: var(--surface);
+    border-left: 4px solid var(--cobalt);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    font-size: 0.95rem;
+    color: var(--ink-muted);
+  }
+
+  .problem-label {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--ink);
+    margin-bottom: 0.3rem;
+  }
+
+  .viewer-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .stack-pill {
+    font-size: 0.84rem;
+    font-weight: 600;
+    padding: 0.34rem 0.72rem;
+    background: var(--surface);
+    border: 1.5px solid var(--line-cobalt);
+    border-radius: 999px;
+    color: var(--cobalt-deep);
+  }
+
+  .viewer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    padding-top: 0.25rem;
+  }
+
+  /* ===== STACK BENCH ===== */
+  .stack-band {
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1.5px solid var(--line);
+  }
+
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .filter-btn {
+    padding: 0.55rem 1rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--ink);
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition:
+      background-color var(--card-dur) var(--card-ease),
+      border-color var(--card-dur) var(--card-ease),
+      box-shadow var(--card-dur) var(--card-ease),
+      transform var(--card-dur) var(--card-ease);
+  }
+
+  .filter-btn:hover {
+    background: var(--cobalt-soft);
+    border-color: var(--cobalt);
+    transform: translateY(-2px);
+  }
+
+  .filter-btn.is-active {
+    background: var(--lime);
+    border-color: var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  .stack-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(270px, 0.85fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .stack-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 0.85rem;
+  }
+
+  .skill-tile {
+    text-align: left;
+    padding: 1.05rem 1.1rem;
+    border-radius: var(--radius-md);
+    border: 1.5px solid var(--ink);
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    cursor: pointer;
+    box-shadow: 0 0 0 transparent;
+  }
+
+  .skill-tile:hover {
+    border-color: var(--cobalt);
+    transform: translate(-2px, -3px);
+    box-shadow: 5px 5px 0 var(--cobalt);
+  }
+
+  .skill-tile.is-selected {
+    background: var(--cobalt);
+    color: var(--surface);
+    border-color: var(--ink);
+    box-shadow: 6px 6px 0 var(--lime);
+    transform: translate(-1px, -2px);
+  }
+
+  .skill-tile[hidden] {
+    display: none;
+  }
+
+  .skill-group {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    transition: color var(--card-dur) var(--card-ease);
+  }
+
+  .skill-tile.is-selected .skill-group {
+    color: var(--lime);
+  }
+
+  .skill-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+
+  .skill-inspector {
+    position: sticky;
+    top: 96px;
+    padding: 1.6rem;
+    background: var(--surface);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-lg);
+    box-shadow: 7px 7px 0 var(--ink);
+  }
+
+  .skill-inspector:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 9px 9px 0 var(--cobalt);
+  }
+
+  .skill-inspector.is-updating {
+    animation: inspectorPulse 380ms var(--card-ease);
+  }
+
+  @keyframes inspectorPulse {
+    0% {
+      opacity: 0.65;
+      transform: translateY(6px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .inspector-badge {
+    display: inline-block;
+    padding: 0.26rem 0.68rem;
+    border-radius: 999px;
+    background: var(--lime);
+    color: var(--ink);
+    font-size: 0.8rem;
+    font-weight: 700;
+    border: 1.5px solid var(--ink);
+    margin-bottom: 0.85rem;
+  }
+
+  .inspector-title {
+    font-size: 1.6rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .inspector-summary {
+    color: var(--ink-muted);
+    font-size: 0.96rem;
+  }
+
+  .inspector-projects {
+    margin-top: 1.35rem;
+    padding-top: 1.1rem;
+    border-top: 1.5px solid var(--line);
+  }
+
+  .inspector-subtitle {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--cobalt-deep);
+    margin-bottom: 0.65rem;
+  }
+
+  .inspector-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .inspector-links :global(.jump-project-chip) {
+    padding: 0.42rem 0.82rem;
+    border-radius: var(--radius-sm);
+    background: var(--cobalt-soft);
+    color: var(--cobalt-deep);
+    border: 1.5px solid var(--cobalt);
+    font-weight: 600;
+    font-size: 0.86rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .inspector-links :global(.jump-project-chip:hover) {
+    background: var(--cobalt);
+    color: var(--surface);
+  }
+
+  /* ===== COBALT HIGHLIGHT BAND ===== */
+  .cobalt-band {
+    background: var(--cobalt);
+    color: var(--surface);
+  }
+
+  .cobalt-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+  }
+
+  .cobalt-pill {
+    display: inline-block;
+    padding: 0.34rem 0.8rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
+
+  .cobalt-copy h2 {
+    color: var(--surface);
+    font-size: clamp(1.9rem, 3.6vw, 2.85rem);
+    max-width: 17ch;
+    margin-bottom: 1rem;
+  }
+
+  .cobalt-copy p {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 1.03rem;
+  }
+
+  .cobalt-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    margin-top: 1.85rem;
+  }
+
+  .cobalt-stats {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .stat-box {
+    padding: 1.3rem 1.45rem;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+
+  .stat-box:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 9px 9px 0 var(--lime);
+  }
+
+  .stat-box.stat-lime {
+    background: var(--lime);
+  }
+
+  .stat-box.stat-lime:hover {
+    box-shadow: 9px 9px 0 var(--ink);
+  }
+
+  .stat-number {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 2rem;
+    line-height: 1.05;
+  }
+
+  .stat-caption {
+    margin-top: 0.3rem;
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  @media (max-width: 960px) {
+    .hero-grid,
+    .project-stage,
+    .stack-layout,
+    .cobalt-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .hero-portrait-wrap {
+      justify-self: start;
+      width: min(100%, 300px);
+    }
+
+    .portrait-sticker {
+      left: auto;
+      right: -12px;
+      bottom: 14px;
+    }
+
+    .skill-inspector {
+      position: static;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .project-tab.is-active,
+    .project-tab:hover {
+      transform: none;
+    }
+
+    .viewer-banner,
+    .viewer-body {
+      padding: 1.25rem;
+    }
+
+    .hud-hint {
+      font-size: 0.8rem;
+    }
+  }
+</style>
+
+<script>
+  const PROJECT_NAMES: Record<string, string> = {
+    ifhub: 'IFHub',
+    'guia-assis': 'Guia Assis',
+    'mostra-ifpr': 'Mostra de Informática IFPR',
+  };
+
+  function setupHomeInteractions() {
+    // 1. Subtle magnetic tilt on portrait card
+    const tiltCard = document.querySelector<HTMLElement>('[data-tilt-card]');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (tiltCard && !reducedMotion && tiltCard.dataset.bound !== 'true') {
+      tiltCard.dataset.bound = 'true';
+      tiltCard.addEventListener('pointermove', (event) => {
+        const rect = tiltCard.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - 0.5;
+        const y = (event.clientY - rect.top) / rect.height - 0.5;
+        tiltCard.style.transform = `perspective(800px) rotateX(${(-y * 8).toFixed(2)}deg) rotateY(${(x * 8).toFixed(2)}deg)`;
+      });
+      tiltCard.addEventListener('pointerleave', () => {
+        tiltCard.style.transform = '';
+      });
+    }
+
+    // 2. Interactive Project Stage Tabs
+    const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-project-tab]'));
+    const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-project-panel]'));
+
+    function selectProject(projectId: string, focusTab = false) {
+      tabs.forEach((tab) => {
+        const active = tab.dataset.projectTab === projectId;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', String(active));
+        if (active && focusTab) tab.focus();
+      });
+
+      panels.forEach((panel) => {
+        const active = panel.dataset.projectPanel === projectId;
+        panel.classList.toggle('is-active', active);
+        panel.hidden = !active;
+      });
+    }
+
+    tabs.forEach((tab, index) => {
+      if (tab.dataset.bound === 'true') return;
+      tab.dataset.bound = 'true';
+
+      tab.addEventListener('click', () => {
+        const id = tab.dataset.projectTab;
+        if (id) selectProject(id);
+      });
+
+      tab.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+          event.preventDefault();
+          const next = tabs[(index + 1) % tabs.length];
+          if (next?.dataset.projectTab) selectProject(next.dataset.projectTab, true);
+        } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+          event.preventDefault();
+          const prev = tabs[(index - 1 + tabs.length) % tabs.length];
+          if (prev?.dataset.projectTab) selectProject(prev.dataset.projectTab, true);
+        }
+      });
+    });
+
+    // 3. Interactive Stack Filters & Skill Inspector
+    const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-stack-filter]'));
+    const skillTiles = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-skill-id]'));
+    const inspectorGroup = document.querySelector<HTMLElement>('[data-inspector-group]');
+    const inspectorTitle = document.querySelector<HTMLElement>('[data-inspector-title]');
+    const inspectorSummary = document.querySelector<HTMLElement>('[data-inspector-summary]');
+    const inspectorProjects = document.querySelector<HTMLElement>('[data-inspector-projects]');
+    const inspectorLinks = document.querySelector<HTMLElement>('[data-inspector-links]');
+
+    const inspector = document.querySelector<HTMLElement>('[data-skill-inspector]');
+
+    function selectSkill(tile: HTMLButtonElement) {
+      skillTiles.forEach((item) => {
+        const active = item === tile;
+        item.classList.toggle('is-selected', active);
+        item.setAttribute('aria-pressed', String(active));
+      });
+
+      if (inspectorGroup) inspectorGroup.textContent = tile.dataset.skillLabel ?? '';
+      if (inspectorTitle) inspectorTitle.textContent = tile.dataset.skillName ?? '';
+      if (inspectorSummary) inspectorSummary.textContent = tile.dataset.skillSummary ?? '';
+
+      if (inspector) {
+        inspector.classList.remove('is-updating');
+        void inspector.offsetWidth;
+        inspector.classList.add('is-updating');
+      }
+
+      const linkedIds = (tile.dataset.skillProjects ?? '').split(',').filter(Boolean);
+      if (inspectorProjects && inspectorLinks) {
+        if (linkedIds.length === 0) {
+          inspectorProjects.hidden = true;
+        } else {
+          inspectorProjects.hidden = false;
+          inspectorLinks.innerHTML = '';
+          linkedIds.forEach((pid) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'jump-project-chip';
+            btn.textContent = PROJECT_NAMES[pid] ?? pid;
+            btn.addEventListener('click', () => {
+              selectProject(pid);
+              document.getElementById('projetos')?.scrollIntoView({ behavior: 'smooth' });
+            });
+            inspectorLinks.appendChild(btn);
+          });
+        }
+      }
+    }
+
+    skillTiles.forEach((tile) => {
+      if (tile.dataset.bound === 'true') return;
+      tile.dataset.bound = 'true';
+      tile.addEventListener('click', () => selectSkill(tile));
+    });
+
+    // Bind initial jump buttons rendered by SSR
+    document.querySelectorAll<HTMLButtonElement>('[data-jump-project]').forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', () => {
+        const pid = btn.dataset.jumpProject;
+        if (pid) {
+          selectProject(pid);
+          document.getElementById('projetos')?.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    });
+
+    filterButtons.forEach((button) => {
+      if (button.dataset.bound === 'true') return;
+      button.dataset.bound = 'true';
+      button.addEventListener('click', () => {
+        const group = button.dataset.stackFilter ?? 'all';
+        filterButtons.forEach((b) => b.classList.toggle('is-active', b === button));
+
+        let firstVisible: HTMLButtonElement | null = null;
+        let selectedStillVisible = false;
+
+        skillTiles.forEach((tile) => {
+          const matches = group === 'all' || tile.dataset.skillGroup === group;
+          tile.hidden = !matches;
+          if (matches && !firstVisible) firstVisible = tile;
+          if (matches && tile.classList.contains('is-selected')) selectedStillVisible = true;
+        });
+
+        if (!selectedStillVisible && firstVisible) {
+          selectSkill(firstVisible);
+        }
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', setupHomeInteractions);
+</script>

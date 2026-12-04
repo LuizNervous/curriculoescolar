@@ -1,0 +1,144 @@
+---
+import { profile } from '../data/profile';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <div class="footer-id">
+        <span class="footer-badge" aria-hidden="true">{profile.shortMark}</span>
+        <div>
+          <p class="footer-name">{profile.fullName}</p>
+          <p class="footer-place">{profile.institution} ({profile.location})</p>
+        </div>
+      </div>
+      <p class="footer-note">
+        Vitrine acadêmica construída com Astro para reunir projetos, código aberto e estudos em TI.
+      </p>
+    </div>
+
+    <div class="footer-links">
+      <p class="footer-heading">Navegação</p>
+      <ul>
+        <li><a href="/">Início</a></li>
+        <li><a href="/experiencia">Experiência e formação</a></li>
+        <li><a href="/contato">Contato</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-links">
+      <p class="footer-heading">Conexões</p>
+      <ul>
+        <li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
+        <li>
+          <a href={profile.githubUrl} target="_blank" rel="noopener noreferrer">
+            GitHub ({profile.githubHandle})
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <p>© {year} {profile.firstName}. Feito em Assis Chateaubriand, PR.</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: auto;
+    background: var(--ink);
+    color: rgba(247, 249, 252, 0.88);
+    border-top: 4px solid var(--cobalt);
+    padding-top: 3.25rem;
+    padding-bottom: 2rem;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr;
+    gap: 2.5rem;
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .footer-id {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 1rem;
+  }
+
+  .footer-badge {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--lime);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .footer-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--surface);
+  }
+
+  .footer-place {
+    font-size: 0.9rem;
+    color: rgba(247, 249, 252, 0.7);
+  }
+
+  .footer-note {
+    font-size: 0.94rem;
+    color: rgba(247, 249, 252, 0.76);
+    max-width: 42ch;
+  }
+
+  .footer-heading {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.96rem;
+    color: var(--lime);
+    margin-bottom: 0.85rem;
+  }
+
+  .footer-links ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .footer-links a {
+    color: rgba(247, 249, 252, 0.86);
+    font-size: 0.94rem;
+    transition: color 0.2s ease;
+  }
+
+  .footer-links a:hover {
+    color: var(--lime);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .footer-bottom {
+    padding-top: 1.5rem;
+    font-size: 0.88rem;
+    color: rgba(247, 249, 252, 0.62);
+  }
+
+  @media (max-width: 780px) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+  }
+</style>

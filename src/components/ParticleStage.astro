@@ -1,0 +1,424 @@
+---
+interface Props {
+  containerSelector?: string;
+}
+
+const { containerSelector = '[data-hero-stage]' } = Astro.props;
+---
+
+<div class="particle-stage" data-particle-stage data-interaction-root={containerSelector}>
+  <canvas
+    class="particle-canvas"
+    data-particle-canvas
+    aria-label="Nuvem interativa de partículas em azul cobalto e verde limão: mova o cursor para controlar velocidade e inclinação ou segure para concentrar"
+  ></canvas>
+</div>
+
+<style>
+  .particle-stage {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .particle-stage :global(.particle-canvas) {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.65s ease;
+  }
+
+  .particle-stage :global(.particle-canvas.is-ready) {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  import { animate, cancelFrame, frame, motionValue, press, springValue } from 'motion';
+  import { vgpuEffect } from 'motion/vgpu';
+  import { draw, frame as vgpuFrame, init, surface, uniforms } from 'vgpu';
+  import particleShader from '../shaders/particles.wgsl';
+
+  animate.addEffect(vgpuEffect);
+
+  let activeCleanup: (() => void) | null = null;
+
+  function hash11(value: number) {
+    const s = Math.sin(value * 12.9898) * 43758.5453;
+    return s - Math.floor(s);
+  }
+
+  function centeredRandom(id: number, offset: number) {
+    return (hash11(id + offset) + hash11(id + offset + 19.19) + hash11(id + offset + 41.73) - 1.5) / 1.5;
+  }
+
+  function smoothstep(edge0: number, edge1: number, x: number) {
+    const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+    return t * t * (3 - 2 * t);
+  }
+
+  function mixRgb(a: [number, number, number], b: [number, number, number], t: number): [number, number, number] {
+    return [
+      Math.round(a[0] + (b[0] - a[0]) * t),
+      Math.round(a[1] + (b[1] - a[1]) * t),
+      Math.round(a[2] + (b[2] - a[2]) * t),
+    ];
+  }
+
+  function sitePaletteRgb(t: number): [number, number, number] {
+    const u = ((t % 1) + 1) % 1;
+    const cobalt: [number, number, number] = [0, 71, 255];
+    const deepBlue: [number, number, number] = [5, 36, 158];
+    const azure: [number, number, number] = [42, 143, 255];
+    const lime: [number, number, number] = [132, 224, 5];
+    const brightLime: [number, number, number] = [192, 252, 36];
+
+    if (u < 0.34) return mixRgb(cobalt, deepBlue, smoothstep(0, 0.34, u));
+    if (u < 0.62) return mixRgb(deepBlue, azure, smoothstep(0.34, 0.62, u));
+    if (u < 0.78) return mixRgb(azure, lime, smoothstep(0.62, 0.78, u));
+    if (u < 0.88) return mixRgb(lime, brightLime, smoothstep(0.78, 0.88, u));
+    return mixRgb(brightLime, cobalt, smoothstep(0.88, 1, u));
+  }
+
+  function attachControls(
+    interactionTarget: HTMLElement,
+    speedTarget: ReturnType<typeof motionValue<number>>,
+    tiltTarget: ReturnType<typeof motionValue<number>>,
+    spreadTarget: ReturnType<typeof motionValue<number>>,
+  ) {
+    const onPointerMove = (event: PointerEvent) => {
+      const rect = interactionTarget.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const xProgress = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+      const yProgress = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+      speedTarget.set(0.15 + xProgress * 2.85);
+      tiltTarget.set(0.35 + yProgress * 1.05);
+    };
+
+    const onPointerLeave = () => {
+      speedTarget.set(1);
+      tiltTarget.set(0.88);
+    };
+
+    interactionTarget.addEventListener('pointermove', onPointerMove, { passive: true });
+    interactionTarget.addEventListener('pointerleave', onPointerLeave, { passive: true });
+
+    const stopPress = press(interactionTarget, (_element, startEvent) => {
+      const target = startEvent.target as HTMLElement | null;
+      if (target?.closest('a, button, input, textarea, [role="tab"]')) {
+        return;
+      }
+      spreadTarget.set(0.18);
+      interactionTarget.classList.add('is-holding');
+      return () => {
+        spreadTarget.set(1);
+        interactionTarget.classList.remove('is-holding');
+      };
+    });
+
+    return () => {
+      interactionTarget.removeEventListener('pointermove', onPointerMove);
+      interactionTarget.removeEventListener('pointerleave', onPointerLeave);
+      interactionTarget.classList.remove('is-holding');
+      stopPress();
+    };
+  }
+
+  function replaceCanvasFor2D(oldCanvas: HTMLCanvasElement): HTMLCanvasElement {
+    const freshCanvas = oldCanvas.cloneNode(false) as HTMLCanvasElement;
+    freshCanvas.classList.remove('is-ready');
+    oldCanvas.replaceWith(freshCanvas);
+    return freshCanvas;
+  }
+
+  function startCanvas2DFallback(
+    existingCanvas: HTMLCanvasElement,
+    interactionTarget: HTMLElement,
+    speedometer: HTMLElement | null,
+    reducedMotion: boolean,
+  ): () => void {
+    const canvas = replaceCanvasFor2D(existingCanvas);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return () => {};
+
+    const speedTarget = motionValue(reducedMotion ? 0.25 : 1);
+    const speed = springValue(speedTarget, { stiffness: 80, damping: 20 });
+    const tiltTarget = motionValue(0.88);
+    const tilt = springValue(tiltTarget, { stiffness: 80, damping: 20 });
+    const spreadTarget = motionValue(1);
+    const spread = springValue(spreadTarget, { stiffness: 140, damping: 22 });
+
+    const count = 1900;
+    const particles = Array.from({ length: count }, (_, idx) => {
+      const isDust = idx < 400;
+      const id = idx + (isDust ? 20000 : 0);
+      return {
+        seed: hash11(id + 1),
+        speed: 0.24 + hash11(id + 2) * 0.18,
+        radialOffset: centeredRandom(id, 3),
+        axialOffset: centeredRandom(id, 7),
+        tiltOffset: centeredRandom(id, 11),
+        rotationOffset: centeredRandom(id, 15),
+        angleJitter: centeredRandom(id, 17) * 0.04,
+        baseSize: (0.95 + hash11(id + 5) * 1.45) * (isDust ? 2.15 : 1.15),
+        cloudWidth: isDust ? 1.55 : 1.0,
+        opacity: isDust ? 0.24 : 0.84,
+      };
+    });
+
+    let width = 1;
+    let height = 1;
+    let dpr = 1;
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = Math.max(1, rect.width);
+      height = Math.max(1, rect.height);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(canvas);
+    resize();
+
+    let elapsed = 0;
+    let displayedSpeed = '';
+    let isReady = false;
+
+    const render = ({ delta }: { delta: number }) => {
+      const currentSpeed = speed.get();
+      elapsed += (Math.min(delta, 40) / 1000) * currentSpeed;
+      const currentTilt = tilt.get();
+      const currentSpread = spread.get();
+
+      const nextDisplayedSpeed = `${currentSpeed.toFixed(2)}×`;
+      if (speedometer && nextDisplayedSpeed !== displayedSpeed) {
+        displayedSpeed = nextDisplayedSpeed;
+        speedometer.textContent = displayedSpeed;
+      }
+
+      ctx.clearRect(0, 0, width, height);
+      const aspect = width / height;
+      const viewportScale = Math.max(0.85, Math.min(2.15, Math.min(width, height) / 660));
+      const centerX = width * 0.39;
+      const centerY = height * 0.48;
+
+      for (let idx = 0; idx < particles.length; idx++) {
+        const p = particles[idx];
+        const phase = p.seed * 6.283185 + elapsed * p.speed;
+        const radius = 0.78 + p.radialOffset * 0.18 * p.cloudWidth * currentSpread;
+        const axial = p.axialOffset * 0.22 * p.cloudWidth * currentSpread;
+        const angle = phase + p.angleJitter;
+        const t = currentTilt + p.tiltOffset * 0.18;
+
+        const cx = Math.cos(angle) * radius;
+        const cy = Math.sin(angle) * radius;
+        const cz = axial;
+
+        const ty = cy * Math.cos(t) + cz * Math.sin(t);
+        const tz = -cy * Math.sin(t) + cz * Math.cos(t);
+
+        const rot = -0.22 + p.rotationOffset * 0.15;
+        const rx = cx * Math.cos(rot) - ty * Math.sin(rot);
+        const ry = cx * Math.sin(rot) + ty * Math.cos(rot);
+
+        const near = Math.max(0, Math.min(1, 0.5 + tz * 0.68));
+        const perspective = 1 / (1 - tz * 0.45);
+        const ndcX = (rx / aspect) * perspective;
+        const ndcY = ry * perspective;
+
+        const px = centerX + ndcX * (width * 0.5);
+        const py = centerY - ndcY * (height * 0.5);
+
+        const depthScale = 0.8 + (2.1 - 0.8) * near;
+        const dotRadius = p.baseSize * depthScale * viewportScale;
+        const alpha = p.opacity * (0.38 + 0.6 * near);
+        const [r, g, b] = sitePaletteRgb(phase / 6.283185 + p.seed * 0.1 + elapsed * 0.015);
+
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(px, py, dotRadius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (!isReady) {
+        isReady = true;
+        canvas.dataset.renderer = 'canvas2d';
+        canvas.classList.add('is-ready');
+      }
+    };
+
+    const controlsCleanup = attachControls(interactionTarget, speedTarget, tiltTarget, spreadTarget);
+    const frameProcess = frame.render(render, true);
+
+    return () => {
+      cancelFrame(frameProcess);
+      controlsCleanup();
+      resizeObserver.disconnect();
+    };
+  }
+
+  async function mountParticleStage() {
+    if (activeCleanup) {
+      activeCleanup();
+      activeCleanup = null;
+    }
+
+    const stage = document.querySelector<HTMLElement>('[data-particle-stage]');
+    const canvas = stage?.querySelector<HTMLCanvasElement>('[data-particle-canvas]');
+    if (!stage || !canvas) return;
+
+    const rootSelector = stage.dataset.interactionRoot || '[data-hero-stage]';
+    const interactionTarget = document.querySelector<HTMLElement>(rootSelector) ?? stage;
+    const speedometer = document.querySelector<HTMLElement>('[data-speedometer]');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let cancelled = false;
+    let canvasSurface: ReturnType<typeof surface> | null = null;
+
+    activeCleanup = () => {
+      cancelled = true;
+    };
+
+    try {
+      if (!navigator.gpu) {
+        throw new Error('WebGPU unavailable');
+      }
+
+      const gpu = await init();
+      if (cancelled) return;
+
+      canvasSurface = surface(gpu, canvas, {
+        dpr: [1, 2],
+        alphaMode: 'premultiplied',
+      });
+      const globals = uniforms(gpu, {
+        time: 0,
+        intensity: 0.72,
+        resolution: canvasSurface.size,
+        tilt: 0.88,
+        spread: 1,
+      });
+
+      const dust = draw(gpu, {
+        shader: particleShader,
+        instances: 2_500,
+        vertices: 6,
+        blend: 'premultiplied',
+        set: { globals },
+        constants: {
+          PARTICLE_SIZE: 1.75,
+          CLOUD_WIDTH: 1.5,
+          OPACITY: 0.25,
+          SEED_OFFSET: 20_000,
+        },
+      });
+
+      const core = draw(gpu, {
+        shader: particleShader,
+        instances: 9_000,
+        vertices: 6,
+        blend: 'premultiplied',
+        set: { globals },
+        constants: {
+          PARTICLE_SIZE: 1.3,
+          CLOUD_WIDTH: 1.0,
+          OPACITY: 0.85,
+          SEED_OFFSET: 0.0,
+        },
+      });
+
+      const speedTarget = motionValue(reducedMotion ? 0.25 : 1);
+      const speed = springValue(speedTarget, { stiffness: 80, damping: 20 });
+      const tiltTarget = motionValue(0.88);
+      const tilt = springValue(tiltTarget, { stiffness: 80, damping: 20 });
+      const spreadTarget = motionValue(1);
+      const spread = springValue(spreadTarget, { stiffness: 140, damping: 22 });
+
+      let elapsed = 0;
+      let displayedSpeed = '';
+      let isReady = false;
+
+      const unsubResize = canvasSurface.onResize(({ width, height }) => {
+        globals.set({ resolution: [width, height] });
+      });
+
+      const currentSurface = canvasSurface;
+      const render = ({ delta }: { delta: number }) => {
+        const currentSpeed = speed.get();
+        elapsed += (Math.min(delta, 40) / 1000) * currentSpeed;
+        globals.set({
+          time: elapsed,
+          tilt: tilt.get(),
+          spread: spread.get(),
+        });
+
+        const nextDisplayedSpeed = `${currentSpeed.toFixed(2)}×`;
+        if (speedometer && nextDisplayedSpeed !== displayedSpeed) {
+          displayedSpeed = nextDisplayedSpeed;
+          speedometer.textContent = displayedSpeed;
+        }
+
+        vgpuFrame(gpu, (currentFrame) => {
+          currentFrame.pass(
+            { target: currentSurface, clear: [0, 0, 0, 0] },
+            (pass) => {
+              pass.draw(dust);
+              pass.draw(core);
+            },
+          );
+        });
+
+        if (!isReady) {
+          isReady = true;
+          canvas.dataset.renderer = 'webgpu';
+          canvas.classList.add('is-ready');
+        }
+      };
+
+      const frameProcess = frame.render(render, true);
+      const introAnim = animate(
+        globals,
+        { intensity: [0.65, 1] },
+        { duration: 1.6, ease: 'easeOut' },
+      );
+
+      const controlsCleanup = attachControls(interactionTarget, speedTarget, tiltTarget, spreadTarget);
+
+      activeCleanup = () => {
+        cancelled = true;
+        cancelFrame(frameProcess);
+        introAnim.stop();
+        controlsCleanup();
+        unsubResize();
+        currentSurface.dispose();
+      };
+    } catch {
+      if (canvasSurface) {
+        try {
+          canvasSurface.dispose();
+        } catch {
+          // ignore dispose error during fallback
+        }
+      }
+      if (cancelled) return;
+      activeCleanup = startCanvas2DFallback(canvas, interactionTarget, speedometer, reducedMotion);
+    }
+  }
+
+  document.addEventListener('astro:page-load', mountParticleStage);
+  document.addEventListener('astro:before-swap', () => {
+    if (activeCleanup) {
+      activeCleanup();
+      activeCleanup = null;
+    }
+  });
+</script>

@@ -1,0 +1,1435 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AmbientBackdrop from '../components/AmbientBackdrop.astro';
+import TechMarquee from '../components/TechMarquee.astro';
+import { languages, profile, skills, timeline } from '../data/profile';
+
+const skillGroups = [
+  { key: 'frontend', title: 'Front-end e Interface', items: skills.filter((s) => s.group === 'frontend') },
+  { key: 'backend', title: 'Back-end, Dados e Lógica', items: skills.filter((s) => s.group === 'backend') },
+  { key: 'design', title: 'Design, Fluxo e Qualidade', items: skills.filter((s) => s.group === 'design') },
+];
+
+const statusText = {
+  done: 'Concluído',
+  current: 'Em andamento',
+  next: 'Em breve',
+} as const;
+
+const total = timeline.length;
+---
+
+<BaseLayout
+  title="Experiência e Formação | Luiz Gustavo"
+  description="Trajetória acadêmica no IFPR, Mostra de Informática, projetos práticos, idiomas e habilidades técnicas de Luiz Gustavo Castro Neves."
+>
+  <section class="exp-hero grid-paper">
+    <AmbientBackdrop variant="circuit" />
+    <div class="container exp-hero-inner section-content">
+      <div class="exp-hero-copy">
+        <span class="mark-cobalt">Jornada acadêmica e técnica</span>
+        <h1>Do 2º ano no IFPR aos projetos publicados na web.</h1>
+        <p class="exp-lead">
+          {profile.course} no{' '}
+          <a href={profile.institutionUrl} target="_blank" rel="noopener noreferrer" class="inline-ifpr-link">
+            {profile.institution}
+          </a>. Hoje foco em transformar ideias do campus em sites rápidos, organizados e úteis de
+          verdade.
+        </p>
+      </div>
+
+      <div class="duolingo-card card-interactive">
+        <div class="duo-top">
+          <span class="mark-lime">Constância em idiomas</span>
+          <span class="duo-cert">Com certificado</span>
+        </div>
+        <div class="duo-counter-row">
+          <span class="duo-number" data-streak-counter data-target={profile.duolingoDays}>
+            {profile.duolingoDays}
+          </span>
+          <span class="duo-unit">dias seguidos</span>
+        </div>
+        <p class="duo-desc">
+          Prática diária de inglês no Duolingo somada à leitura de documentações de programação e
+          certificado de inglês concluído.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LINHA DO TEMPO: BARALHO EMPILHADO -->
+  <section class="band timeline-band">
+    <AmbientBackdrop variant="waves" />
+    <div class="container section-content">
+      <div class="band-header">
+        <div>
+          <span class="mark-lime">Linha do tempo</span>
+          <h2 class="band-title" style="margin-top: 0.75rem;">Passos que moldam meu portfólio</h2>
+        </div>
+        <div class="carousel-controls" aria-label="Controles da linha do tempo">
+          <button type="button" class="ctrl-btn" aria-label="Etapa anterior" data-carousel-prev>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+          </button>
+          <button type="button" class="ctrl-btn ctrl-play" aria-pressed="false" aria-label="Pausar avanço automático" data-carousel-toggle>
+            <span data-toggle-label>Pausar</span>
+          </button>
+          <button type="button" class="ctrl-btn" aria-label="Próxima etapa" data-carousel-next>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <div
+        class="timeline-deck"
+        role="region"
+        aria-roledescription="carrossel"
+        aria-label="Linha do tempo acadêmica no IFPR"
+        tabindex="0"
+        data-timeline-carousel
+      >
+        <!-- Etapas com nome e status -->
+        <div class="step-row" role="tablist" aria-label="Selecionar etapa da linha do tempo">
+          {timeline.map((item, idx) => (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              aria-controls={`etapa-${item.step}`}
+              class:list={['step-pill', `status-${item.status}`, { 'is-active': idx === 0 }]}
+              data-carousel-step={idx}
+            >
+              <span class="step-fill" aria-hidden="true"></span>
+              <span class="step-icon" aria-hidden="true">
+                {item.status === 'done' ? (
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                ) : (
+                  <span class="step-num">{item.step}</span>
+                )}
+              </span>
+              <span class="step-text">
+                <span class="step-label">{item.label}</span>
+                <span class="step-status">{statusText[item.status]}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <!-- Baralho -->
+        <div class="deck-stage" data-carousel-viewport>
+          {timeline.map((item, idx) => (
+            <article
+              id={`etapa-${item.step}`}
+              role="tabpanel"
+              aria-label={`Etapa ${item.step}: ${item.title}`}
+              class:list={['deck-card', `status-${item.status}`]}
+              data-carousel-slide={idx}
+              data-pos={idx}
+              aria-hidden={idx === 0 ? 'false' : 'true'}
+            >
+              <div class="deck-inner">
+                <div class="chapter-col">
+                  <span class="chapter-num">{item.step}</span>
+                  <span class="chapter-of">de {String(total).padStart(2, '0')}</span>
+                  <span class="chapter-period">{item.period}</span>
+                  <span class={`status-badge badge-${item.status}`}>
+                    <span class="badge-dot" aria-hidden="true"></span>
+                    {statusText[item.status]}
+                  </span>
+                </div>
+
+                <div class="content-col">
+                  <p class="content-place">{item.place}</p>
+                  <h3>{item.title}</h3>
+                  <p class="content-desc">{item.description}</p>
+
+                  {item.media && (
+                    <div class:list={['media-row', { 'media-double': item.media.length > 1 }]}>
+                      {item.media.map((m) => (
+                        <figure class="shot">
+                          <div class="shot-bar">
+                            <span class="shot-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                            <span class="shot-domain">{m.domain}</span>
+                          </div>
+                          {m.src ? (
+                            <img src={m.src} alt={m.alt} loading="lazy" width="1024" height="512" />
+                          ) : (
+                            <div class="shot-placeholder" role="img" aria-label={m.alt}>
+                              <span class="ph-title">Mostra de Informática</span>
+                              <span class="ph-sub">Projetos e PFCs do curso · IFPR</span>
+                            </div>
+                          )}
+                        </figure>
+                      ))}
+                    </div>
+                  )}
+
+                  <ul class="timeline-tags">
+                    {item.highlights.map((tag) => <li>{tag}</li>)}
+                  </ul>
+
+                  {item.links && (
+                    <div class="deck-actions">
+                      {item.links.map((link) => (
+                        <a
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class:list={['deck-link', `link-${link.kind}`]}
+                          tabindex={idx === 0 ? undefined : '-1'}
+                        >
+                          {link.label}
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" /></svg>
+                        </a>
+                      ))}
+                    </div>
+                  )}
+
+                  {item.status === 'next' && (
+                    <p class="soon-note">Começa no próximo ano letivo — esta etapa será atualizada aqui.</p>
+                  )}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <TechMarquee
+    tone="light"
+    items={[
+      '2º ano Técnico no IFPR',
+      'Mostra de Informática',
+      'IFHub',
+      'PFC Guia Assis',
+      '990 dias no Duolingo',
+      'Certificado de Inglês',
+      '3º ano e Projeto de Literatura',
+    ]}
+  />
+
+  <!-- HABILIDADES TÉCNICAS -->
+  <section class="band matrix-band">
+    <div class="container">
+      <div class="band-header">
+        <div>
+          <span class="mark-cobalt">Competências técnicas</span>
+          <h2 class="band-title" style="margin-top: 0.75rem;">O que sei construir hoje</h2>
+        </div>
+        <p class="band-lead">
+          Foco prático em desenvolvimento web moderno, modelagem de dados e prototipação visual.
+        </p>
+      </div>
+
+      <div class="matrix-grid">
+        {skillGroups.map((group) => (
+          <section class="matrix-column card-interactive">
+            <h3>{group.title}</h3>
+            <ul>
+              {group.items.map((item) => (
+                <li>
+                  <span class="matrix-name">{item.name}</span>
+                  <span class="matrix-desc">{item.summary}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- IDIOMAS + CTA -->
+  <section class="band lang-band">
+    <AmbientBackdrop variant="waves" />
+    <div class="container lang-grid section-content">
+      <div class="lang-list">
+        <span class="mark-lime">Idiomas</span>
+        <h2 style="margin-top: 0.75rem;">Comunicação dentro e fora do código</h2>
+
+        <div class="lang-cards">
+          {languages.map((lang) => (
+            <article class="lang-item card-interactive">
+              <div class="lang-head">
+                <h3>{lang.name}</h3>
+                <span class="lang-level">{lang.level}</span>
+              </div>
+              <p>{lang.detail}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <aside class="next-step-panel card-interactive">
+        <p class="next-label">Quer trocar uma ideia?</p>
+        <h3>Vamos conversar sobre projetos, estágio ou tecnologia no IFPR.</h3>
+        <p>
+          Você pode conferir os projetos em detalhes na página inicial ou me escrever direto pelo
+          formulário de contato.
+        </p>
+        <div class="next-actions">
+          <a href="/contato" class="btn btn-on-blue">Abrir página de contato</a>
+          <a href="/#projetos" class="btn btn-ghost-on-blue">Ver projetos</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .section-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .exp-hero {
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1.5px solid var(--line);
+    padding-block: clamp(3rem, 6vw, 5rem);
+  }
+
+  .exp-hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.85fr);
+    gap: clamp(1.75rem, 4vw, 3.5rem);
+    align-items: center;
+  }
+
+  .exp-hero-copy h1 {
+    font-size: clamp(2.25rem, 4.6vw, 3.6rem);
+    margin-top: 0.9rem;
+    max-width: 15ch;
+  }
+
+  .exp-lead {
+    margin-top: 1.15rem;
+    font-size: 1.06rem;
+    color: var(--ink-muted);
+  }
+
+  .inline-ifpr-link {
+    color: var(--cobalt);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .inline-ifpr-link:hover {
+    color: var(--cobalt-deep);
+  }
+
+  .duolingo-card {
+    background: var(--surface);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-lg);
+    padding: 1.6rem;
+    box-shadow: 8px 8px 0 var(--cobalt);
+  }
+
+  .duolingo-card:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 11px 11px 0 var(--lime);
+    border-color: var(--cobalt);
+  }
+
+  .duo-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+  }
+
+  .duo-cert {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--cobalt);
+  }
+
+  .duo-counter-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+    margin-top: 1.15rem;
+  }
+
+  .duo-number {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.8rem, 5vw, 3.8rem);
+    line-height: 1;
+    color: var(--cobalt);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .duo-unit {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--ink);
+  }
+
+  .duo-desc {
+    margin-top: 0.75rem;
+    font-size: 0.94rem;
+    color: var(--ink-muted);
+  }
+
+  /* ===== TIMELINE DECK ===== */
+  .timeline-band {
+    position: relative;
+    overflow: hidden;
+    background: var(--surface);
+    border-bottom: 1.5px solid var(--line);
+  }
+
+  .carousel-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .ctrl-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    height: 44px;
+    padding-inline: 0.85rem;
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
+    font-weight: 700;
+    font-size: 0.86rem;
+    cursor: pointer;
+    transition:
+      transform var(--card-dur) var(--card-ease),
+      background-color var(--card-dur) var(--card-ease),
+      border-color var(--card-dur) var(--card-ease),
+      box-shadow var(--card-dur) var(--card-ease),
+      color var(--card-dur) var(--card-ease);
+  }
+
+  .ctrl-btn:hover {
+    background: var(--cobalt);
+    color: var(--surface);
+    border-color: var(--cobalt);
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 var(--lime);
+  }
+
+  .ctrl-btn:active {
+    transform: scale(0.96);
+    transition-duration: 120ms;
+  }
+
+  .ctrl-play[aria-pressed='true'] {
+    background: var(--lime);
+    color: var(--ink);
+    border-color: var(--ink);
+  }
+
+  .timeline-deck {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    outline: none;
+  }
+
+  /* Step pills */
+  .step-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .step-pill {
+    --p: 0;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.6rem 0.9rem 0.6rem 0.6rem;
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    text-align: left;
+    transition:
+      transform var(--card-dur) var(--card-ease),
+      border-color var(--card-dur) var(--card-ease),
+      background-color var(--card-dur) var(--card-ease),
+      box-shadow var(--card-dur) var(--card-ease);
+  }
+
+  .step-pill.status-next {
+    border-style: dashed;
+    border-color: rgba(0, 71, 255, 0.4);
+  }
+
+  .step-pill:hover {
+    border-color: var(--cobalt);
+    background: var(--surface);
+    transform: translateY(-2px);
+  }
+
+  .step-pill.is-active {
+    background: var(--surface);
+    border-color: var(--ink);
+    border-style: solid;
+    box-shadow: 4px 4px 0 var(--cobalt);
+    transform: translateY(-2px);
+  }
+
+  /* Autoplay progress lives inside the active pill */
+  .step-fill {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    width: 100%;
+    transform-origin: left center;
+    transform: scaleX(0);
+    background: linear-gradient(90deg, var(--cobalt), var(--lime));
+  }
+
+  .step-pill.is-active .step-fill {
+    transform: scaleX(var(--p));
+  }
+
+  .step-icon {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.82rem;
+    transition:
+      background-color var(--card-dur) var(--card-ease),
+      color var(--card-dur) var(--card-ease),
+      transform var(--card-dur) var(--card-ease);
+  }
+
+  .status-done .step-icon {
+    background: var(--cobalt);
+    color: var(--surface);
+  }
+
+  .status-current .step-icon {
+    background: var(--cobalt);
+    color: var(--lime);
+  }
+
+  .status-current .step-icon::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 13px;
+    border: 2px solid var(--lime);
+    animation: currentPulse 2.2s var(--card-ease) infinite;
+  }
+
+  @keyframes currentPulse {
+    0% {
+      opacity: 0.9;
+      transform: scale(0.92);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.22);
+    }
+  }
+
+  .status-next .step-icon {
+    background: transparent;
+    color: var(--cobalt);
+    border: 1.5px dashed var(--cobalt);
+  }
+
+  .step-pill.is-active .step-icon {
+    transform: rotate(-4deg) scale(1.06);
+  }
+
+  .step-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.25;
+  }
+
+  .step-label {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .step-status {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .status-current .step-status {
+    color: var(--cobalt);
+  }
+
+  /* Stacked deck */
+  .deck-stage {
+    display: grid;
+    padding: 0 40px 40px 0;
+    touch-action: pan-y;
+  }
+
+  .deck-card {
+    grid-area: 1 / 1;
+    background: var(--surface);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-lg);
+    transform-origin: top left;
+    transition:
+      transform 700ms var(--card-ease),
+      opacity 520ms var(--card-ease),
+      box-shadow var(--card-dur) var(--card-ease),
+      border-color var(--card-dur) var(--card-ease);
+    will-change: transform, opacity;
+  }
+
+  .deck-inner {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    min-height: 100%;
+    transition: opacity 360ms var(--card-ease);
+  }
+
+  /* Positions: 0 = front, 1/2 = behind, last = leaving to the left */
+  .deck-card[data-pos='0'] {
+    z-index: 4;
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+    box-shadow: 8px 8px 0 var(--cobalt);
+  }
+
+  .deck-card.status-next[data-pos='0'] {
+    box-shadow: 8px 8px 0 var(--lime);
+    border-color: var(--cobalt);
+  }
+
+  .deck-card[data-pos='0']:hover {
+    box-shadow: 11px 11px 0 var(--cobalt);
+  }
+
+  .deck-card.status-next[data-pos='0']:hover {
+    box-shadow: 11px 11px 0 var(--lime);
+  }
+
+  .deck-card[data-pos='1'] {
+    z-index: 3;
+    transform: translate(20px, 18px) scale(0.985);
+    opacity: 1;
+    background: var(--cobalt-soft);
+    border-color: rgba(11, 27, 59, 0.5);
+    cursor: pointer;
+  }
+
+  .deck-card[data-pos='2'] {
+    z-index: 2;
+    transform: translate(40px, 36px) scale(0.97);
+    opacity: 1;
+    background: #dbe5ff;
+    border-color: rgba(11, 27, 59, 0.3);
+  }
+
+  .deck-card[data-pos='3'] {
+    z-index: 1;
+    transform: translate(-70px, 0) scale(0.97);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .deck-card:not([data-pos='0']) .deck-inner {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .deck-card[data-pos='1']:hover {
+    transform: translate(26px, 24px) scale(0.985);
+    border-color: var(--cobalt);
+  }
+
+  /* Chapter column */
+  .chapter-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+    padding: clamp(1.5rem, 3vw, 2.2rem) 1.4rem;
+    border-right: 2px solid var(--ink);
+    background: var(--cobalt);
+    color: var(--surface);
+    border-radius: calc(var(--radius-lg) - 2px) 0 0 calc(var(--radius-lg) - 2px);
+  }
+
+  .status-next .chapter-col {
+    background: var(--lime);
+    color: var(--ink);
+  }
+
+  .chapter-num {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(3.6rem, 6vw, 5rem);
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+  }
+
+  .chapter-of {
+    font-size: 0.82rem;
+    font-weight: 600;
+    opacity: 0.75;
+  }
+
+  .chapter-period {
+    margin-top: auto;
+    padding-top: 1.4rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.98rem;
+    line-height: 1.25;
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+    padding: 0.26rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+
+  .badge-done {
+    background: var(--surface);
+    color: var(--cobalt-deep);
+  }
+
+  .badge-current {
+    background: var(--lime);
+    color: var(--ink);
+  }
+
+  .badge-next {
+    background: transparent;
+    color: var(--ink);
+    border: 1.5px dashed var(--ink);
+  }
+
+  .badge-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .badge-current .badge-dot {
+    background: var(--cobalt);
+    animation: dotBlink 1.6s ease-in-out infinite;
+  }
+
+  @keyframes dotBlink {
+    50% {
+      opacity: 0.3;
+    }
+  }
+
+  /* Content column */
+  .content-col {
+    padding: clamp(1.5rem, 3vw, 2.2rem);
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .content-place {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--cobalt);
+  }
+
+  .content-col h3 {
+    font-size: clamp(1.4rem, 2.5vw, 1.85rem);
+    max-width: 24ch;
+  }
+
+  .content-desc {
+    color: var(--ink-muted);
+    font-size: 1rem;
+    max-width: 62ch;
+  }
+
+  /* Screenshots */
+  .media-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9rem;
+    max-width: 560px;
+    margin-top: 0.3rem;
+  }
+
+  .media-row.media-double {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: none;
+  }
+
+  .shot {
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--surface);
+    transition:
+      transform var(--card-dur) var(--card-ease),
+      box-shadow var(--card-dur) var(--card-ease);
+  }
+
+  .shot:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 var(--lime);
+  }
+
+  .shot-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.4rem 0.65rem;
+    border-bottom: 1.5px solid var(--line);
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .shot-dots {
+    display: inline-flex;
+    gap: 4px;
+  }
+
+  .shot-dots i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    border: 1px solid var(--ink);
+  }
+
+  .shot-dots i:nth-child(1) {
+    background: var(--cobalt);
+  }
+
+  .shot-dots i:nth-child(2) {
+    background: var(--lime);
+  }
+
+  .shot-domain {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .shot img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 1;
+    object-fit: cover;
+    object-position: top center;
+  }
+
+  .shot-placeholder {
+    aspect-ratio: 2 / 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.3rem;
+    padding: 1.25rem 1.5rem;
+    background:
+      linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+      var(--ink);
+    background-size: 24px 24px, 24px 24px, auto;
+    color: var(--surface);
+  }
+
+  .ph-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.3rem, 2.6vw, 1.9rem);
+    line-height: 1.05;
+  }
+
+  .ph-sub {
+    font-size: 0.86rem;
+    color: var(--lime);
+    font-weight: 600;
+  }
+
+  .timeline-tags {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .timeline-tags li {
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.28rem 0.72rem;
+    border-radius: 999px;
+    background: var(--cobalt-soft);
+    border: 1px solid var(--line-cobalt);
+    color: var(--cobalt-deep);
+  }
+
+  .deck-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding-top: 0.2rem;
+  }
+
+  .deck-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.6rem 0.95rem;
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    font-size: 0.88rem;
+    border: 1.5px solid var(--ink);
+    transition:
+      transform var(--card-dur) var(--card-ease),
+      box-shadow var(--card-dur) var(--card-ease),
+      background-color var(--card-dur) var(--card-ease),
+      color var(--card-dur) var(--card-ease);
+  }
+
+  .link-live {
+    background: var(--cobalt);
+    color: var(--surface);
+    border-color: var(--cobalt);
+  }
+
+  .link-live:hover {
+    background: var(--cobalt-deep);
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 var(--lime);
+  }
+
+  .link-repo {
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .link-repo:hover {
+    background: var(--cobalt-soft);
+    color: var(--cobalt);
+    border-color: var(--cobalt);
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 var(--cobalt);
+  }
+
+  .deck-link svg {
+    transition: transform var(--card-dur) var(--card-ease);
+  }
+
+  .deck-link:hover svg {
+    transform: translate(2px, -2px);
+  }
+
+  .soon-note {
+    padding: 0.8rem 1rem;
+    border: 1.5px dashed var(--cobalt);
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--cobalt-deep);
+    background: var(--cobalt-soft);
+  }
+
+  /* ===== MATRIX ===== */
+  .matrix-band {
+    border-bottom: 1.5px solid var(--line);
+  }
+
+  .matrix-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.35rem;
+  }
+
+  .matrix-column {
+    background: var(--surface);
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+    box-shadow: 0 0 0 transparent;
+  }
+
+  .matrix-column:hover {
+    border-color: var(--cobalt);
+    transform: translate(-3px, -4px);
+    box-shadow: 7px 7px 0 var(--cobalt);
+  }
+
+  .matrix-column h3 {
+    font-size: 1.25rem;
+    padding-bottom: 0.85rem;
+    margin-bottom: 1rem;
+    border-bottom: 2px solid var(--lime);
+  }
+
+  .matrix-column ul {
+    list-style: none;
+    display: grid;
+    gap: 0.95rem;
+  }
+
+  .matrix-column li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+  }
+
+  .matrix-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.02rem;
+    color: var(--cobalt-deep);
+  }
+
+  .matrix-desc {
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+    line-height: 1.48;
+  }
+
+  /* ===== LANGUAGES & CTA ===== */
+  .lang-band {
+    position: relative;
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .lang-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(1.75rem, 4vw, 3rem);
+    align-items: stretch;
+  }
+
+  .lang-list h2 {
+    font-size: clamp(1.75rem, 3vw, 2.3rem);
+    margin-bottom: 1.35rem;
+  }
+
+  .lang-cards {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .lang-item {
+    padding: 1.3rem 1.4rem;
+    background: var(--paper);
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius-md);
+    box-shadow: 0 0 0 transparent;
+  }
+
+  .lang-item:hover {
+    background: var(--surface);
+    border-color: var(--cobalt);
+    transform: translate(-2px, -3px);
+    box-shadow: 6px 6px 0 var(--cobalt);
+  }
+
+  .lang-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .lang-head h3 {
+    font-size: 1.2rem;
+  }
+
+  .lang-level {
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    background: var(--lime);
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
+  }
+
+  .lang-item p {
+    color: var(--ink-muted);
+    font-size: 0.94rem;
+  }
+
+  .next-step-panel {
+    background: var(--cobalt);
+    color: var(--surface);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-shadow: 8px 8px 0 var(--lime);
+  }
+
+  .next-step-panel:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 11px 11px 0 var(--lime);
+  }
+
+  .next-label {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--lime);
+    margin-bottom: 0.6rem;
+  }
+
+  .next-step-panel h3 {
+    color: var(--surface);
+    font-size: clamp(1.5rem, 2.5vw, 1.95rem);
+    margin-bottom: 0.85rem;
+  }
+
+  .next-step-panel p {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .next-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-top: 1.6rem;
+  }
+
+  @media (max-width: 960px) {
+    .exp-hero-inner,
+    .matrix-grid,
+    .lang-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .step-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 720px) {
+    .deck-stage {
+      padding: 0 22px 26px 0;
+    }
+
+    .deck-card[data-pos='1'] {
+      transform: translate(11px, 11px) scale(0.99);
+    }
+
+    .deck-card[data-pos='2'] {
+      transform: translate(22px, 22px) scale(0.98);
+    }
+
+    .deck-card[data-pos='1']:hover {
+      transform: translate(11px, 11px) scale(0.99);
+    }
+
+    .deck-card[data-pos='3'] {
+      transform: translate(-40px, 0) scale(0.97);
+    }
+
+    .deck-inner {
+      grid-template-columns: 1fr;
+    }
+
+    .chapter-col {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem 0.8rem;
+      border-right: none;
+      border-bottom: 2px solid var(--ink);
+      border-radius: calc(var(--radius-lg) - 2px) calc(var(--radius-lg) - 2px) 0 0;
+      padding: 1.1rem 1.25rem;
+    }
+
+    .chapter-num {
+      font-size: 2.6rem;
+    }
+
+    .chapter-period {
+      margin-top: 0;
+      padding-top: 0;
+      font-size: 0.9rem;
+    }
+
+    .status-badge {
+      margin-top: 0;
+    }
+
+    .media-row.media-double {
+      grid-template-columns: 1fr;
+    }
+
+    .content-col {
+      padding: 1.25rem;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .step-row {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.45rem;
+    }
+
+    .step-pill {
+      justify-content: center;
+      padding: 0.5rem;
+    }
+
+    .step-text {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .status-current .step-icon::after,
+    .badge-current .badge-dot {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  let carouselCleanup: (() => void) | null = null;
+
+  function animateStreakCounter() {
+    const el = document.querySelector<HTMLElement>('[data-streak-counter]');
+    if (!el || el.dataset.animated === 'true') return;
+
+    const target = Number(el.dataset.target ?? 990);
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.dataset.animated = 'true';
+
+    if (reducedMotion || Number.isNaN(target)) {
+      el.textContent = String(target);
+      return;
+    }
+
+    const duration = 900;
+    const start = performance.now();
+
+    function step(now: number) {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      if (el) el.textContent = String(Math.round(target * eased));
+      if (progress < 1) requestAnimationFrame(step);
+    }
+
+    requestAnimationFrame(step);
+  }
+
+  function setupTimelineDeck() {
+    if (carouselCleanup) {
+      carouselCleanup();
+      carouselCleanup = null;
+    }
+
+    const root = document.querySelector<HTMLElement>('[data-timeline-carousel]');
+    const stage = root?.querySelector<HTMLElement>('[data-carousel-viewport]');
+    if (!root || !stage) return;
+
+    const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-carousel-slide]'));
+    const pills = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-carousel-step]'));
+    const prevBtn = document.querySelector<HTMLButtonElement>('[data-carousel-prev]');
+    const nextBtn = document.querySelector<HTMLButtonElement>('[data-carousel-next]');
+    const toggleBtn = document.querySelector<HTMLButtonElement>('[data-carousel-toggle]');
+    const toggleLabel = toggleBtn?.querySelector<HTMLElement>('[data-toggle-label]');
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const AUTOPLAY_MS = 6500;
+    const total = cards.length;
+
+    let active = 0;
+    let userPaused = reducedMotion;
+    let hoverPaused = false;
+    let elapsed = 0;
+    let lastTick = performance.now();
+    let rafId = 0;
+
+    function render() {
+      cards.forEach((card, idx) => {
+        const pos = (idx - active + total) % total;
+        card.dataset.pos = String(pos);
+        const isFront = pos === 0;
+        card.setAttribute('aria-hidden', String(!isFront));
+        card.querySelectorAll<HTMLAnchorElement>('a').forEach((a) => {
+          if (isFront) a.removeAttribute('tabindex');
+          else a.setAttribute('tabindex', '-1');
+        });
+      });
+
+      pills.forEach((pill, idx) => {
+        const isActive = idx === active;
+        pill.classList.toggle('is-active', isActive);
+        pill.setAttribute('aria-selected', String(isActive));
+        if (!isActive) pill.style.setProperty('--p', '0');
+      });
+    }
+
+    function goTo(index: number) {
+      active = ((index % total) + total) % total;
+      elapsed = 0;
+      render();
+    }
+
+    function syncToggle() {
+      if (!toggleBtn || !toggleLabel) return;
+      toggleBtn.setAttribute('aria-pressed', String(userPaused));
+      toggleBtn.setAttribute('aria-label', userPaused ? 'Retomar avanço automático' : 'Pausar avanço automático');
+      toggleLabel.textContent = userPaused ? 'Reproduzir' : 'Pausar';
+    }
+
+    function tick(now: number) {
+      const dt = Math.min(now - lastTick, 80);
+      lastTick = now;
+
+      if (!userPaused && !hoverPaused) {
+        elapsed += dt;
+        if (elapsed >= AUTOPLAY_MS) goTo(active + 1);
+      }
+
+      const ratio = userPaused ? 0 : Math.min(elapsed / AUTOPLAY_MS, 1);
+      pills[active]?.style.setProperty('--p', ratio.toFixed(4));
+
+      rafId = requestAnimationFrame(tick);
+    }
+
+    const onPrev = () => goTo(active - 1);
+    const onNext = () => goTo(active + 1);
+    const onToggle = () => {
+      userPaused = !userPaused;
+      lastTick = performance.now();
+      syncToggle();
+    };
+
+    prevBtn?.addEventListener('click', onPrev);
+    nextBtn?.addEventListener('click', onNext);
+    toggleBtn?.addEventListener('click', onToggle);
+
+    const pillCleanups = pills.map((pill, idx) => {
+      const handler = () => goTo(idx);
+      pill.addEventListener('click', handler);
+      return () => pill.removeEventListener('click', handler);
+    });
+
+    // Clicking the card peeking right behind the front advances
+    const cardCleanups = cards.map((card) => {
+      const handler = () => {
+        if (card.dataset.pos === '1') goTo(active + 1);
+      };
+      card.addEventListener('click', handler);
+      return () => card.removeEventListener('click', handler);
+    });
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        goTo(active + 1);
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        goTo(active - 1);
+      }
+    };
+    root.addEventListener('keydown', onKeyDown);
+
+    const onEnter = () => {
+      hoverPaused = true;
+    };
+    const onLeave = () => {
+      hoverPaused = false;
+      lastTick = performance.now();
+    };
+    root.addEventListener('pointerenter', onEnter);
+    root.addEventListener('pointerleave', onLeave);
+    root.addEventListener('focusin', onEnter);
+    root.addEventListener('focusout', onLeave);
+
+    // Swipe
+    let startX = 0;
+    let startY = 0;
+    let dragging = false;
+    const onDown = (event: PointerEvent) => {
+      dragging = true;
+      startX = event.clientX;
+      startY = event.clientY;
+    };
+    const onUp = (event: PointerEvent) => {
+      if (!dragging) return;
+      dragging = false;
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+        goTo(dx < 0 ? active + 1 : active - 1);
+      }
+    };
+    stage.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointerup', onUp);
+
+    syncToggle();
+    render();
+    rafId = requestAnimationFrame(tick);
+
+    carouselCleanup = () => {
+      cancelAnimationFrame(rafId);
+      prevBtn?.removeEventListener('click', onPrev);
+      nextBtn?.removeEventListener('click', onNext);
+      toggleBtn?.removeEventListener('click', onToggle);
+      pillCleanups.forEach((fn) => fn());
+      cardCleanups.forEach((fn) => fn());
+      root.removeEventListener('keydown', onKeyDown);
+      root.removeEventListener('pointerenter', onEnter);
+      root.removeEventListener('pointerleave', onLeave);
+      root.removeEventListener('focusin', onEnter);
+      root.removeEventListener('focusout', onLeave);
+      stage.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointerup', onUp);
+    };
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    animateStreakCounter();
+    setupTimelineDeck();
+  });
+
+  document.addEventListener('astro:before-swap', () => {
+    if (carouselCleanup) {
+      carouselCleanup();
+      carouselCleanup = null;
+    }
+  });
+</script>
