@@ -70,47 +70,71 @@ fn vs_main(
 
   let id = f32(instanceIndex) + SEED_OFFSET;
   let seed = hash11(id + 1.0);
-  let speed = 0.24 + hash11(id + 2.0) * 0.18;
-  let phase = seed * 6.283185 + globals.time * speed;
+  let cloudPick = hash11(id + 23.7);
+  let speed = 0.24 + hash11(id + 2.0) * 0.16;
   let radialOffset = centeredRandom(id, 3.0);
   let axialOffset = centeredRandom(id, 7.0);
   let tiltOffset = centeredRandom(id, 11.0);
   let rotationOffset = centeredRandom(id, 15.0);
-  let radius = 0.78 + radialOffset * 0.18 * CLOUD_WIDTH * globals.spread;
-  let axial = axialOffset * 0.22 * CLOUD_WIDTH * globals.spread;
-  let angle = phase + centeredRandom(id, 17.0) * 0.04;
-  let tilt = globals.tilt + tiltOffset * 0.18;
-  let cylinder = vec3f(
-    cos(angle) * radius,
-    sin(angle) * radius,
-    axial
-  );
-  let tilted = vec3f(
-    cylinder.x,
-    cylinder.y * cos(tilt) + cylinder.z * sin(tilt),
-    -cylinder.y * sin(tilt) + cylinder.z * cos(tilt)
+  let spreadAmt = CLOUD_WIDTH * globals.spread;
+
+  // Two counter-flowing streams along the SAME 3D Lemniscate of Bernoulli (2 clean loops = ∞)
+  let isSecond = cloudPick >= 0.5;
+  let dir = select(1.0, -1.0, isSecond);
+  let phase = seed * 6.283185 + globals.time * speed * dir;
+  let angle = phase + centeredRandom(id, 17.0) * 0.03;
+
+  let s = sin(angle);
+  let c = cos(angle);
+  let denom = 1.0 + s * s;
+
+  // Classic infinity (∞) proportions with crisp open loops and sharp X-crossing
+  let baseX = 1.18 * c / denom;
+  let baseY = 1.62 * s * c / denom;
+  let baseZ = 0.22 * s;
+
+  // Tight tube scatter around the lemniscate curve so the ∞ silhouette stays razor-clear
+  let tubeAngle = hash11(id + 31.1) * 6.283185;
+  let tubeR = (0.045 + abs(radialOffset) * 0.085) * spreadAmt;
+  let offsetX = cos(tubeAngle) * tubeR;
+  let offsetY = sin(tubeAngle) * tubeR;
+  let offsetZ = axialOffset * 0.09 * spreadAmt;
+
+  let p3 = vec3f(baseX + offsetX, baseY + offsetY, baseZ + offsetZ);
+  let colorPhase = select(
+    fract(phase / 6.283185) * 0.72,
+    0.28 + fract(phase / 6.283185) * 0.68,
+    isSecond
   );
 
-  let rotation = -0.22 + rotationOffset * 0.15;
+  // Gentle 3D tilt so the ∞ always faces the viewer clearly while still reacting to cursor Y
+  let tilt = (globals.tilt - 0.88) * 0.52 + 0.22 + tiltOffset * 0.07;
+  let tilted = vec3f(
+    p3.x,
+    p3.y * cos(tilt) + p3.z * sin(tilt),
+    -p3.y * sin(tilt) + p3.z * cos(tilt)
+  );
+
+  let rotation = -0.06 + rotationOffset * 0.04;
   let rotated = vec2f(
     tilted.x * cos(rotation) - tilted.y * sin(rotation),
     tilted.x * sin(rotation) + tilted.y * cos(rotation)
   );
-  let near = clamp(0.5 + tilted.z * 0.68, 0.0, 1.0);
-  let perspective = 1.0 / (1.0 - tilted.z * 0.45);
+  let near = clamp(0.5 + tilted.z * 0.72, 0.0, 1.0);
+  let perspective = 1.0 / (1.0 - tilted.z * 0.36);
   let aspect = globals.resolution.x / globals.resolution.y;
-  let center = vec2f(-0.22, 0.04);
+  let center = vec2f(-0.14, 0.04);
   let particleCenter =
     vec2f(rotated.x / aspect, rotated.y) * perspective + center;
 
-  let depthScale = mix(0.8, 2.2, near);
+  let depthScale = mix(0.8, 2.1, near);
   let viewportScale = clamp(
     min(globals.resolution.x, globals.resolution.y) / 660.0,
     0.85,
-    2.6
+    2.5
   );
   let size =
-    (0.85 + hash11(id + 5.0) * 1.05) *
+    (0.82 + hash11(id + 5.0) * 0.98) *
     PARTICLE_SIZE *
     depthScale *
     viewportScale;
@@ -128,7 +152,7 @@ fn vs_main(
   );
   out.local = corner;
   out.colour = sitePalette(
-    phase / 6.283185 + seed * 0.1 + globals.time * 0.015
+    colorPhase + seed * 0.06 + globals.time * 0.015
   );
   out.alpha = OPACITY * mix(0.38, 0.96, near) * globals.intensity;
   return out;

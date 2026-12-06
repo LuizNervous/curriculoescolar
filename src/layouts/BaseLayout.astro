@@ -39,6 +39,16 @@ const faviconSvg =
         const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         const theme = saved === 'dark' || saved === 'light' ? saved : prefersDark ? 'dark' : 'light';
         document.documentElement.dataset.theme = theme;
+
+        const mem = navigator.deviceMemory;
+        const cores = navigator.hardwareConcurrency;
+        const isLowEnd =
+          (typeof mem === 'number' && mem <= 2) ||
+          (typeof cores === 'number' && cores <= 2) ||
+          (typeof mem === 'number' && mem <= 4 && typeof cores === 'number' && cores <= 4);
+        if (isLowEnd) {
+          document.documentElement.dataset.perf = 'low';
+        }
       })();
     </script>
     <ClientRouter />
@@ -51,13 +61,17 @@ const faviconSvg =
 
     <SiteHeader />
 
-    <main id="conteudo-principal" class="page-main">
+    <main id="conteudo-principal" class="page-main" transition:name="page-main">
       <slot />
     </main>
 
     <SiteFooter />
 
     <script>
+      import { initGlobalInteractions } from '../scripts/interactions';
+
+      let cleanupGlobalInteractions: (() => void) | null = null;
+
       function updateScrollProgress() {
         const bar = document.querySelector<HTMLElement>('[data-scroll-progress]');
         if (!bar) return;
@@ -68,13 +82,35 @@ const faviconSvg =
 
       window.addEventListener('scroll', updateScrollProgress, { passive: true });
       window.addEventListener('resize', updateScrollProgress, { passive: true });
-      document.addEventListener('astro:page-load', updateScrollProgress);
+      document.addEventListener('astro:page-load', () => {
+        updateScrollProgress();
+        if (cleanupGlobalInteractions) cleanupGlobalInteractions();
+        cleanupGlobalInteractions = initGlobalInteractions();
+      });
+
+      document.addEventListener('astro:before-swap', () => {
+        if (cleanupGlobalInteractions) {
+          cleanupGlobalInteractions();
+          cleanupGlobalInteractions = null;
+        }
+      });
 
       document.addEventListener('astro:after-swap', () => {
         const saved = localStorage.getItem('theme');
         const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         const theme = saved === 'dark' || saved === 'light' ? saved : prefersDark ? 'dark' : 'light';
         document.documentElement.dataset.theme = theme;
+
+        const nav = navigator as Navigator & { deviceMemory?: number };
+        const mem = nav.deviceMemory;
+        const cores = navigator.hardwareConcurrency;
+        const isLowEnd =
+          (typeof mem === 'number' && mem <= 2) ||
+          (typeof cores === 'number' && cores <= 2) ||
+          (typeof mem === 'number' && mem <= 4 && typeof cores === 'number' && cores <= 4);
+        if (isLowEnd) {
+          document.documentElement.dataset.perf = 'low';
+        }
       });
 
       // Tactile ripple feedback when clicking any card

@@ -15,14 +15,15 @@ function isActive(href: string) {
 }
 ---
 
-<header class="site-header">
+<header class="site-header" data-site-header transition:name="site-header">
   <div class="container header-inner">
     <a href="/" class="brand" aria-label="Ir para o início">
       <span class="brand-badge" aria-hidden="true">{profile.shortMark}</span>
       <span class="brand-name">{profile.firstName}</span>
     </a>
 
-    <nav class="desktop-nav" aria-label="Navegação principal">
+    <nav class="desktop-nav" aria-label="Navegação principal" data-desktop-nav>
+      <span class="nav-sliding-pill" aria-hidden="true" data-nav-pill></span>
       {navItems.map((item) => (
         <a
           href={item.href}
@@ -41,6 +42,8 @@ function isActive(href: string) {
         aria-label="Alternar para modo escuro"
         aria-pressed="false"
         data-theme-toggle
+        data-magnetic
+        data-magnetic-strength="0.18"
       >
         <span class="theme-icon-wrap" aria-hidden="true">
           <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -59,6 +62,8 @@ function isActive(href: string) {
         target="_blank"
         rel="noopener noreferrer"
         class="github-pill"
+        data-magnetic
+        data-magnetic-strength="0.2"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
@@ -112,7 +117,18 @@ function isActive(href: string) {
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border-bottom: 1.5px solid var(--line);
-    transition: background-color 0.3s ease, border-color 0.3s ease;
+    transition:
+      background-color 0.3s ease,
+      border-color 0.3s ease,
+      box-shadow 0.32s var(--ease-out),
+      backdrop-filter 0.32s ease;
+  }
+
+  .site-header.is-scrolled {
+    backdrop-filter: blur(22px) saturate(1.25);
+    -webkit-backdrop-filter: blur(22px) saturate(1.25);
+    box-shadow: 0 10px 28px -14px rgba(11, 27, 59, 0.24);
+    border-bottom-color: var(--line-cobalt);
   }
 
   .header-inner {
@@ -121,6 +137,11 @@ function isActive(href: string) {
     justify-content: space-between;
     gap: 1rem;
     min-height: 72px;
+    transition: min-height 0.3s var(--ease-out);
+  }
+
+  .site-header.is-scrolled .header-inner {
+    min-height: 60px;
   }
 
   .brand {
@@ -145,16 +166,17 @@ function isActive(href: string) {
     font-weight: 800;
     border: 2px solid var(--frame-border);
     box-shadow: 2px 2px 0 var(--frame-shadow);
-    transition: transform 0.2s var(--ease-out), background-color 0.2s ease;
+    transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
   }
 
   .brand:hover .brand-badge {
-    transform: rotate(-4deg) scale(1.05);
+    transform: rotate(-8deg) scale(1.08);
     background: var(--footer-bg);
     color: var(--lime);
   }
 
   .desktop-nav {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 0.35rem;
@@ -164,23 +186,60 @@ function isActive(href: string) {
     border-radius: 999px;
   }
 
+  .nav-sliding-pill {
+    position: absolute;
+    top: 0.3rem;
+    left: 0;
+    height: calc(100% - 0.6rem);
+    border-radius: 999px;
+    background: var(--lime);
+    box-shadow: inset 0 0 0 1.5px var(--frame-border);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transition:
+      transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+      width 340ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 220ms ease,
+      box-shadow 220ms ease,
+      opacity 180ms ease;
+    will-change: transform, width;
+  }
+
+  .nav-sliding-pill.is-hovering {
+    background: var(--cobalt-soft);
+    box-shadow: inset 0 0 0 1.5px var(--cobalt);
+  }
+
   .nav-link {
+    position: relative;
+    z-index: 1;
     font-size: 0.94rem;
     font-weight: 600;
     color: var(--ink-muted);
     padding: 0.52rem 1.05rem;
     border-radius: 999px;
-    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    transition: color 0.2s ease;
   }
 
   .nav-link:hover {
     color: var(--cobalt-deep);
-    background: var(--cobalt-soft);
   }
 
   .nav-link.is-active {
-    background: var(--lime);
     color: var(--on-lime);
+  }
+
+  .desktop-nav.is-pill-hovering .nav-link.is-active {
+    color: var(--cobalt-deep);
+  }
+
+  :global([data-theme='dark']) .desktop-nav.is-pill-hovering .nav-link.is-active {
+    color: var(--lime);
+  }
+
+  .desktop-nav:not(.has-pill) .nav-link.is-active {
+    background: var(--lime);
     box-shadow: inset 0 0 0 1.5px var(--frame-border);
   }
 
@@ -321,6 +380,19 @@ function isActive(href: string) {
     border-top: 1.5px solid var(--line);
     background: var(--surface);
     padding-block: 1rem 1.25rem;
+    animation: drawerDrop 260ms var(--ease-out) both;
+    transform-origin: top center;
+  }
+
+  @keyframes drawerDrop {
+    from {
+      opacity: 0;
+      transform: translateY(-8px) scaleY(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scaleY(1);
+    }
   }
 
   .mobile-nav {
@@ -371,7 +443,73 @@ function isActive(href: string) {
 </style>
 
 <script>
+  let headerScrollCleanup: (() => void) | null = null;
+
   function setupHeaderControls() {
+    if (headerScrollCleanup) {
+      headerScrollCleanup();
+      headerScrollCleanup = null;
+    }
+
+    // Scroll compacting header
+    const header = document.querySelector<HTMLElement>('[data-site-header]');
+    const updateScrolled = () => {
+      if (!header) return;
+      header.classList.toggle('is-scrolled', window.scrollY > 24);
+    };
+    updateScrolled();
+    window.addEventListener('scroll', updateScrolled, { passive: true });
+    headerScrollCleanup = () => window.removeEventListener('scroll', updateScrolled);
+
+    // Desktop sliding pill indicator
+    const nav = document.querySelector<HTMLElement>('[data-desktop-nav]');
+    const pill = nav?.querySelector<HTMLElement>('[data-nav-pill]');
+    const links = nav ? Array.from(nav.querySelectorAll<HTMLAnchorElement>('.nav-link')) : [];
+
+    if (nav && pill && links.length > 0) {
+      const movePillTo = (target: HTMLElement | null, isHover = false) => {
+        if (!target) {
+          pill.style.opacity = '0';
+          return;
+        }
+        const navRect = nav.getBoundingClientRect();
+        const linkRect = target.getBoundingClientRect();
+        const offsetX = linkRect.left - navRect.left;
+        const hoveringOther = isHover && !target.classList.contains('is-active');
+        pill.style.width = `${linkRect.width}px`;
+        pill.style.transform = `translateX(${offsetX}px)`;
+        pill.style.opacity = '1';
+        pill.classList.toggle('is-hovering', hoveringOther);
+        nav.classList.toggle('is-pill-hovering', hoveringOther);
+      };
+
+      const activeLink = nav.querySelector<HTMLElement>('.nav-link.is-active');
+      nav.classList.add('has-pill');
+
+      // Place pill immediately without transition on initial frame
+      const prevTransition = pill.style.transition;
+      pill.style.transition = 'none';
+      movePillTo(activeLink, false);
+      void pill.offsetWidth;
+      pill.style.transition = prevTransition;
+
+      if (nav.dataset.pillBound !== 'true') {
+        nav.dataset.pillBound = 'true';
+        links.forEach((link) => {
+          link.addEventListener('pointerenter', () => movePillTo(link, true));
+          link.addEventListener('focus', () => movePillTo(link, true));
+        });
+        nav.addEventListener('pointerleave', () => {
+          const currentActive = nav.querySelector<HTMLElement>('.nav-link.is-active');
+          movePillTo(currentActive, false);
+        });
+        window.addEventListener('resize', () => {
+          const currentActive = nav.querySelector<HTMLElement>('.nav-link.is-active');
+          movePillTo(currentActive, false);
+        });
+      }
+    }
+
     // Mobile menu
     const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
     const drawer = document.querySelector<HTMLElement>('[data-mobile-drawer]');
@@ -418,4 +556,10 @@ function isActive(href: string) {
   }
 
   document.addEventListener('astro:page-load', setupHeaderControls);
+  document.addEventListener('astro:before-swap', () => {
+    if (headerScrollCleanup) {
+      headerScrollCleanup();
+      headerScrollCleanup = null;
+    }
+  });
 </script>

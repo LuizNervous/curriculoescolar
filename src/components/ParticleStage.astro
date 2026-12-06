@@ -136,6 +136,44 @@ const { containerSelector = '[data-hero-stage]' } = Astro.props;
     return freshCanvas;
   }
 
+  function getPerformanceTier(): 'very-low' | 'low' | 'normal' {
+    const nav = navigator as Navigator & { deviceMemory?: number };
+    const mem = nav.deviceMemory;
+    const cores = navigator.hardwareConcurrency;
+    if ((typeof mem === 'number' && mem <= 2) || (typeof cores === 'number' && cores <= 2)) {
+      return 'very-low';
+    }
+    if (typeof mem === 'number' && mem <= 4 && typeof cores === 'number' && cores <= 4) {
+      return 'low';
+    }
+    return 'normal';
+  }
+
+  /**
+   * Pre-renders a small sprite atlas of soft glowing dots across the site palette
+   * so Canvas 2D draws particles with fast drawImage calls instead of 2000+ arc() calls.
+   */
+  function createParticleSpriteAtlas(steps = 32, tileSize = 16): HTMLCanvasElement {
+    const atlas = document.createElement('canvas');
+    atlas.width = steps * tileSize;
+    atlas.height = tileSize;
+    const actx = atlas.getContext('2d');
+    if (!actx) return atlas;
+
+    const half = tileSize / 2;
+    for (let i = 0; i < steps; i++) {
+      const [r, g, b] = sitePaletteRgb(i / steps);
+      const cx = i * tileSize + half;
+      const grad = actx.createRadialGradient(cx, half, half * 0.15, cx, half, half);
+      grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 1)`);
+      grad.addColorStop(0.45, `rgba(${r}, ${g}, ${b}, 0.85)`);
+      grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+      actx.fillStyle = grad;
+      actx.fillRect(i * tileSize, 0, tileSize, tileSize);
+    }
+    return atlas;
+  }
+
   function startCanvas2DFallback(
     existingCanvas: HTMLCanvasElement,
     interactionTarget: HTMLElement,
@@ -146,6 +184,7 @@ const { containerSelector = '[data-hero-stage]' } = Astro.props;
     const ctx = canvas.getContext('2d');
     if (!ctx) return () => {};
 
+    const perfTier = getPerformanceTier();
     const speedTarget = motionValue(reducedMotion ? 0.25 : 1);
     const speed = springValue(speedTarget, { stiffness: 80, damping: 20 });
     const tiltTarget = motionValue(0.88);
@@ -153,31 +192,42 @@ const { containerSelector = '[data-hero-stage]' } = Astro.props;
     const spreadTarget = motionValue(1);
     const spread = springValue(spreadTarget, { stiffness: 140, damping: 22 });
 
-    const count = 1900;
+    const count = perfTier === 'very-low' ? 680 : perfTier === 'low' ? 1150 : 1850;
+    const dustCount = Math.round(count * 0.2);
+    const maxDpr = perfTier === 'normal' ? 1.5 : 1;
+    const minFrameMs = perfTier === 'very-low' ? 32 : 0; // ~30 FPS cap on very weak PCs
+
+    const atlasSteps = 32;
+    const tileSize = 16;
+    const spriteAtlas = createParticleSpriteAtlas(atlasSteps, tileSize);
+
     const particles = Array.from({ length: count }, (_, idx) => {
-      const isDust = idx < 400;
+      const isDust = idx < dustCount;
       const id = idx + (isDust ? 20000 : 0);
       return {
         seed: hash11(id + 1),
-        speed: 0.24 + hash11(id + 2) * 0.18,
+        cloudPick: hash11(id + 23.7),
+        tubeAngle: hash11(id + 31.1) * 6.283185,
+        speed: 0.24 + hash11(id + 2) * 0.16,
         radialOffset: centeredRandom(id, 3),
         axialOffset: centeredRandom(id, 7),
         tiltOffset: centeredRandom(id, 11),
         rotationOffset: centeredRandom(id, 15),
-        angleJitter: centeredRandom(id, 17) * 0.04,
-        baseSize: (0.95 + hash11(id + 5) * 1.45) * (isDust ? 2.15 : 1.15),
-        cloudWidth: isDust ? 1.55 : 1.0,
-        opacity: isDust ? 0.24 : 0.84,
+        angleJitter: centeredRandom(id, 17) * 0.03,
+        baseSize: (1.05 + hash11(id + 5) * 1.45) * (isDust ? 2.1 : 1.18),
+        cloudWidth: isDust ? 1.45 : 1.0,
+        opacity: isDust ? 0.24 : 0.88,
       };
     });
 
     let width = 1;
     let height = 1;
     let dpr = 1;
+    let isVisible = true;
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       width = Math.max(1, rect.width);
       height = Math.max(1, rect.height);
       canvas.width = Math.round(width * dpr);
@@ -189,13 +239,36 @@ const { containerSelector = '[data-hero-stage]' } = Astro.props;
     resizeObserver.observe(canvas);
     resize();
 
+    const visibilityObserver = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries[0]?.isIntersecting ?? true;
+      },
+      { rootMargin: '80px' },
+    );
+    visibilityObserver.observe(canvas);
+
     let elapsed = 0;
+    let accumMs = 0;
     let displayedSpeed = '';
     let isReady = false;
 
     const render = ({ delta }: { delta: number }) => {
+      if (!isVisible || document.hidden) return;
+
+      const clampedDelta = Math.min(delta, 40);
+      if (minFrameMs > 0) {
+        accumMs += clampedDelta;
+        if (accumMs < minFrameMs) return;
+        const stepDelta = accumMs;
+        accumMs = 0;
+        const currentSpeed = speed.get();
+        elapsed += (stepDelta / 1000) * currentSpeed;
+      } else {
+        const currentSpeed = speed.get();
+        elapsed += (clampedDelta / 1000) * currentSpeed;
+      }
+
       const currentSpeed = speed.get();
-      elapsed += (Math.min(delta, 40) / 1000) * currentSpeed;
       const currentTilt = tilt.get();
       const currentSpread = spread.get();
 
@@ -208,30 +281,43 @@ const { containerSelector = '[data-hero-stage]' } = Astro.props;
       ctx.clearRect(0, 0, width, height);
       const aspect = width / height;
       const viewportScale = Math.max(0.85, Math.min(2.15, Math.min(width, height) / 660));
-      const centerX = width * 0.39;
+      const centerX = width * 0.43;
       const centerY = height * 0.48;
 
       for (let idx = 0; idx < particles.length; idx++) {
         const p = particles[idx];
-        const phase = p.seed * 6.283185 + elapsed * p.speed;
-        const radius = 0.78 + p.radialOffset * 0.18 * p.cloudWidth * currentSpread;
-        const axial = p.axialOffset * 0.22 * p.cloudWidth * currentSpread;
+        const spreadAmt = p.cloudWidth * currentSpread;
+
+        const isSecond = p.cloudPick >= 0.5;
+        const dir = isSecond ? -1 : 1;
+        const phase = p.seed * 6.283185 + elapsed * p.speed * dir;
         const angle = phase + p.angleJitter;
-        const t = currentTilt + p.tiltOffset * 0.18;
+        const s = Math.sin(angle);
+        const c = Math.cos(angle);
+        const denom = 1 + s * s;
 
-        const cx = Math.cos(angle) * radius;
-        const cy = Math.sin(angle) * radius;
-        const cz = axial;
+        const baseX = (1.18 * c) / denom;
+        const baseY = (1.62 * s * c) / denom;
+        const baseZ = 0.22 * s;
 
+        const tubeR = (0.045 + Math.abs(p.radialOffset) * 0.085) * spreadAmt;
+        const cx = baseX + Math.cos(p.tubeAngle) * tubeR;
+        const cy = baseY + Math.sin(p.tubeAngle) * tubeR;
+        const cz = baseZ + p.axialOffset * 0.09 * spreadAmt;
+
+        const fracPhase = (((phase / 6.283185) % 1) + 1) % 1;
+        const colorPhase = isSecond ? 0.28 + fracPhase * 0.68 : fracPhase * 0.72;
+
+        const t = (currentTilt - 0.88) * 0.52 + 0.22 + p.tiltOffset * 0.07;
         const ty = cy * Math.cos(t) + cz * Math.sin(t);
         const tz = -cy * Math.sin(t) + cz * Math.cos(t);
 
-        const rot = -0.22 + p.rotationOffset * 0.15;
+        const rot = -0.06 + p.rotationOffset * 0.04;
         const rx = cx * Math.cos(rot) - ty * Math.sin(rot);
         const ry = cx * Math.sin(rot) + ty * Math.cos(rot);
 
-        const near = Math.max(0, Math.min(1, 0.5 + tz * 0.68));
-        const perspective = 1 / (1 - tz * 0.45);
+        const near = Math.max(0, Math.min(1, 0.5 + tz * 0.72));
+        const perspective = 1 / (1 - tz * 0.36);
         const ndcX = (rx / aspect) * perspective;
         const ndcY = ry * perspective;
 
@@ -239,15 +325,26 @@ const { containerSelector = '[data-hero-stage]' } = Astro.props;
         const py = centerY - ndcY * (height * 0.5);
 
         const depthScale = 0.8 + (2.1 - 0.8) * near;
-        const dotRadius = p.baseSize * depthScale * viewportScale;
-        const alpha = p.opacity * (0.38 + 0.6 * near);
-        const [r, g, b] = sitePaletteRgb(phase / 6.283185 + p.seed * 0.1 + elapsed * 0.015);
+        const dotRadius = p.baseSize * depthScale * viewportScale * 1.15;
+        const diameter = dotRadius * 2;
+        const alpha = p.opacity * (0.38 + 0.58 * near);
+        const paletteU = (((colorPhase + p.seed * 0.06 + elapsed * 0.015) % 1) + 1) % 1;
+        const spriteIdx = Math.min(atlasSteps - 1, Math.floor(paletteU * atlasSteps));
 
-        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(px, py, dotRadius, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(
+          spriteAtlas,
+          spriteIdx * tileSize,
+          0,
+          tileSize,
+          tileSize,
+          px - dotRadius,
+          py - dotRadius,
+          diameter,
+          diameter,
+        );
       }
+      ctx.globalAlpha = 1;
 
       if (!isReady) {
         isReady = true;
@@ -263,6 +360,7 @@ const { containerSelector = '[data-hero-stage]' } = Astro.props;
       cancelFrame(frameProcess);
       controlsCleanup();
       resizeObserver.disconnect();
+      visibilityObserver.disconnect();
     };
   }
 
@@ -310,12 +408,12 @@ const { containerSelector = '[data-hero-stage]' } = Astro.props;
 
       const dust = draw(gpu, {
         shader: particleShader,
-        instances: 2_500,
+        instances: 3_200,
         vertices: 6,
         blend: 'premultiplied',
         set: { globals },
         constants: {
-          PARTICLE_SIZE: 1.75,
+          PARTICLE_SIZE: 1.7,
           CLOUD_WIDTH: 1.5,
           OPACITY: 0.25,
           SEED_OFFSET: 20_000,
@@ -324,14 +422,14 @@ const { containerSelector = '[data-hero-stage]' } = Astro.props;
 
       const core = draw(gpu, {
         shader: particleShader,
-        instances: 9_000,
+        instances: 12_000,
         vertices: 6,
         blend: 'premultiplied',
         set: { globals },
         constants: {
-          PARTICLE_SIZE: 1.3,
+          PARTICLE_SIZE: 1.28,
           CLOUD_WIDTH: 1.0,
-          OPACITY: 0.85,
+          OPACITY: 0.86,
           SEED_OFFSET: 0.0,
         },
       });
@@ -346,6 +444,15 @@ const { containerSelector = '[data-hero-stage]' } = Astro.props;
       let elapsed = 0;
       let displayedSpeed = '';
       let isReady = false;
+      let isVisible = true;
+
+      const visibilityObserver = new IntersectionObserver(
+        (entries) => {
+          isVisible = entries[0]?.isIntersecting ?? true;
+        },
+        { rootMargin: '80px' },
+      );
+      visibilityObserver.observe(canvas);
 
       const unsubResize = canvasSurface.onResize(({ width, height }) => {
         globals.set({ resolution: [width, height] });
@@ -353,6 +460,7 @@ const { containerSelector = '[data-hero-stage]' } = Astro.props;
 
       const currentSurface = canvasSurface;
       const render = ({ delta }: { delta: number }) => {
+        if (!isVisible || document.hidden) return;
         const currentSpeed = speed.get();
         elapsed += (Math.min(delta, 40) / 1000) * currentSpeed;
         globals.set({
@@ -399,6 +507,7 @@ const { containerSelector = '[data-hero-stage]' } = Astro.props;
         introAnim.stop();
         controlsCleanup();
         unsubResize();
+        visibilityObserver.disconnect();
         currentSurface.dispose();
       };
     } catch {

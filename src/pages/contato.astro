@@ -11,7 +11,7 @@ import { profile } from '../data/profile';
   <section class="band contact-section grid-paper">
     <AmbientBackdrop variant="waves" />
     <div class="container contact-grid">
-      <div class="contact-info">
+      <div class="contact-info" data-reveal="left">
         <span class="mark-lime">Vamos conversar</span>
         <h1>Mande uma mensagem ou me chame por e-mail.</h1>
         <p class="contact-lead">
@@ -20,19 +20,25 @@ import { profile } from '../data/profile';
         </p>
 
         <div class="contact-cards">
-          <div class="info-card card-interactive">
+          <div class="info-card card-interactive" data-reveal-item>
             <p class="info-label">E-mail principal</p>
             <a href={`mailto:${profile.email}`} class="info-email">{profile.email}</a>
             <button
               type="button"
               class="copy-btn"
               data-copy-email={profile.email}
+              data-magnetic
+              data-magnetic-strength="0.18"
             >
-              Copiar e-mail
+              <span class="copy-icon-wrap" aria-hidden="true">
+                <svg class="icon-copy" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+                <svg class="icon-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              </span>
+              <span data-copy-label>Copiar e-mail</span>
             </button>
           </div>
 
-          <div class="info-card card-interactive">
+          <div class="info-card card-interactive" data-reveal-item>
             <p class="info-label">Código aberto</p>
             <a
               href={profile.githubUrl}
@@ -45,7 +51,7 @@ import { profile } from '../data/profile';
             <p class="info-sub">Repositórios públicos do IFHub, Guia Assis e experimentos web.</p>
           </div>
 
-          <div class="info-card card-interactive">
+          <div class="info-card card-interactive" data-reveal-item>
             <p class="info-label">Onde estudo</p>
             <p class="info-value">{profile.institution}</p>
             <p class="info-sub">{profile.location}</p>
@@ -53,7 +59,7 @@ import { profile } from '../data/profile';
         </div>
       </div>
 
-      <div class="form-shell card-interactive">
+      <div class="form-shell card-interactive" data-reveal="right">
         <form
           action={profile.formspreeAction}
           method="POST"
@@ -67,26 +73,32 @@ import { profile } from '../data/profile';
 
           <div class="field">
             <label for="nome">Seu nome</label>
-            <input
-              id="nome"
-              type="text"
-              name="name"
-              placeholder="Como posso te chamar?"
-              autocomplete="name"
-              required
-            />
+            <div class="input-wrap">
+              <input
+                id="nome"
+                type="text"
+                name="name"
+                placeholder="Como posso te chamar?"
+                autocomplete="name"
+                required
+              />
+              <span class="input-focus-bar" aria-hidden="true"></span>
+            </div>
           </div>
 
           <div class="field">
             <label for="email">Seu e-mail</label>
-            <input
-              id="email"
-              type="email"
-              name="email"
-              placeholder="voce@exemplo.com"
-              autocomplete="email"
-              required
-            />
+            <div class="input-wrap">
+              <input
+                id="email"
+                type="email"
+                name="email"
+                placeholder="voce@exemplo.com"
+                autocomplete="email"
+                required
+              />
+              <span class="input-focus-bar" aria-hidden="true"></span>
+            </div>
           </div>
 
           <div class="field">
@@ -94,17 +106,20 @@ import { profile } from '../data/profile';
               <label for="mensagem">Sua mensagem</label>
               <span class="char-count" data-char-count>0 caracteres</span>
             </div>
-            <textarea
-              id="mensagem"
-              name="message"
-              rows="5"
-              placeholder="Conte sobre o projeto, dúvida ou ideia..."
-              required
-              data-message-input
-            ></textarea>
+            <div class="input-wrap">
+              <textarea
+                id="mensagem"
+                name="message"
+                rows="5"
+                placeholder="Conte sobre o projeto, dúvida ou ideia..."
+                required
+                data-message-input
+              ></textarea>
+              <span class="input-focus-bar" aria-hidden="true"></span>
+            </div>
           </div>
 
-          <button type="submit" class="btn btn-primary submit-btn" data-submit-btn>
+          <button type="submit" class="btn btn-primary submit-btn" data-submit-btn data-magnetic data-magnetic-strength="0.14">
             Enviar mensagem
           </button>
 
@@ -201,7 +216,10 @@ import { profile } from '../data/profile';
 
   .copy-btn {
     margin-top: 0.45rem;
-    padding: 0.48rem 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.48rem;
+    padding: 0.5rem 0.98rem;
     border-radius: var(--radius-sm);
     background: var(--lime);
     color: var(--on-lime);
@@ -210,7 +228,36 @@ import { profile } from '../data/profile';
     font-size: 0.86rem;
     cursor: pointer;
     box-shadow: 3px 3px 0 var(--frame-shadow);
-    transition: transform 0.18s var(--ease-out), background-color 0.2s ease, box-shadow 0.18s ease;
+    transition: transform 0.2s var(--ease-out), background-color 0.22s ease, color 0.22s ease, box-shadow 0.2s ease;
+  }
+
+  .copy-icon-wrap {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+  }
+
+  .icon-copy,
+  .icon-check {
+    position: absolute;
+    transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 200ms ease;
+  }
+
+  .icon-check {
+    opacity: 0;
+    transform: scale(0.4) rotate(-30deg);
+  }
+
+  .copy-btn.is-copied .icon-copy {
+    opacity: 0;
+    transform: scale(0.4) rotate(25deg);
+  }
+
+  .copy-btn.is-copied .icon-check {
+    opacity: 1;
+    transform: scale(1.1) rotate(0deg);
   }
 
   .copy-btn:hover {
@@ -220,8 +267,9 @@ import { profile } from '../data/profile';
 
   .copy-btn.is-copied {
     background: var(--cobalt);
-    color: var(--on-cobalt);
+    color: var(--lime);
     border-color: var(--cobalt);
+    box-shadow: 4px 4px 0 var(--lime);
   }
 
   /* Form */
@@ -260,6 +308,33 @@ import { profile } from '../data/profile';
     gap: 0.45rem;
   }
 
+  .field:focus-within label {
+    color: var(--cobalt);
+  }
+
+  .input-wrap {
+    position: relative;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  .input-focus-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--cobalt) 0%, var(--lime) 100%);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  .input-wrap:focus-within .input-focus-bar {
+    transform: scaleX(1);
+  }
+
   .label-row {
     display: flex;
     align-items: center;
@@ -271,6 +346,7 @@ import { profile } from '../data/profile';
     font-weight: 700;
     font-size: 0.92rem;
     color: var(--ink);
+    transition: color 220ms ease;
   }
 
   .char-count {
@@ -347,31 +423,42 @@ import { profile } from '../data/profile';
 </style>
 
 <script>
+  import { animate } from 'motion';
+  import { burstConfetti, prefersReducedMotion } from '../scripts/interactions';
+
   function setupContactPage() {
-    // Copy email interaction
+    const reduced = prefersReducedMotion();
+
+    // Copy email interaction with spring pop & confetti sparkle
     const copyBtn = document.querySelector<HTMLButtonElement>('[data-copy-email]');
+    const copyLabel = copyBtn?.querySelector<HTMLElement>('[data-copy-label]');
     if (copyBtn && copyBtn.dataset.bound !== 'true') {
       copyBtn.dataset.bound = 'true';
       let resetTimer: number | undefined;
 
-      copyBtn.addEventListener('click', async () => {
+      copyBtn.addEventListener('click', async (event) => {
         const email = copyBtn.dataset.copyEmail ?? '';
         try {
           await navigator.clipboard.writeText(email);
-          copyBtn.textContent = 'E-mail copiado';
+          if (copyLabel) copyLabel.textContent = 'E-mail copiado!';
           copyBtn.classList.add('is-copied');
+
+          if (!reduced) {
+            animate(copyBtn, { scale: [1, 1.1, 0.96, 1] }, { duration: 0.4, ease: [0.22, 1, 0.36, 1] });
+            burstConfetti(event.clientX, event.clientY, 18);
+          }
         } catch {
-          copyBtn.textContent = email;
+          if (copyLabel) copyLabel.textContent = email;
         }
         window.clearTimeout(resetTimer);
         resetTimer = window.setTimeout(() => {
-          copyBtn.textContent = 'Copiar e-mail';
+          if (copyLabel) copyLabel.textContent = 'Copiar e-mail';
           copyBtn.classList.remove('is-copied');
         }, 2400);
       });
     }
 
-    // Live character counter
+    // Live character counter with subtle pulse
     const msgInput = document.querySelector<HTMLTextAreaElement>('[data-message-input]');
     const charCount = document.querySelector<HTMLElement>('[data-char-count]');
     if (msgInput && charCount && msgInput.dataset.bound !== 'true') {
@@ -384,7 +471,7 @@ import { profile } from '../data/profile';
       updateCount();
     }
 
-    // Progressive Formspree submission
+    // Progressive Formspree submission with confetti celebration
     const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
     const submitBtn = document.querySelector<HTMLButtonElement>('[data-submit-btn]');
     const statusEl = document.querySelector<HTMLElement>('[data-form-status]');
@@ -411,6 +498,16 @@ import { profile } from '../data/profile';
             statusEl.textContent = 'Mensagem enviada. Obrigado pelo contato — respondo em breve.';
             statusEl.classList.add('is-success');
             statusEl.hidden = false;
+
+            if (!reduced) {
+              const rect = submitBtn.getBoundingClientRect();
+              burstConfetti(rect.left + rect.width / 2, rect.top, 42);
+              animate(
+                statusEl,
+                { opacity: [0, 1], y: [12, 0], scale: [0.95, 1] },
+                { duration: 0.42, ease: [0.22, 1, 0.36, 1] }
+              );
+            }
           } else {
             throw new Error('Falha no envio');
           }
@@ -419,6 +516,9 @@ import { profile } from '../data/profile';
             'Não foi possível enviar pelo formulário agora. Tente novamente ou envie direto para luiz.gu.neves@gmail.com.';
           statusEl.classList.add('is-error');
           statusEl.hidden = false;
+          if (!reduced) {
+            animate(statusEl, { x: [0, -6, 6, -4, 4, 0] }, { duration: 0.38 });
+          }
         } finally {
           submitBtn.disabled = false;
           submitBtn.textContent = 'Enviar mensagem';
