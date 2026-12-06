@@ -1,8 +1,11 @@
 :root {
   --paper: #f7f9fc;
   --surface: #ffffff;
+  --surface-alt: #eef3fb;
   --ink: #0b1b3b;
   --ink-muted: #425478;
+  --on-lime: #0b1b3b;
+  --on-cobalt: #ffffff;
   --cobalt: #0047ff;
   --cobalt-deep: #002ea8;
   --cobalt-soft: #e8efff;
@@ -10,6 +13,19 @@
   --lime-hover: #b6f50a;
   --line: rgba(11, 27, 59, 0.14);
   --line-cobalt: rgba(0, 71, 255, 0.3);
+  --frame-border: #0b1b3b;
+  --frame-shadow: #0b1b3b;
+  --header-bg: rgba(247, 249, 252, 0.86);
+  --footer-bg: #0b1b3b;
+  --glass-bg: rgba(247, 249, 252, 0.86);
+  --chip-bg: rgba(255, 255, 255, 0.92);
+  --hero-veil-top: rgba(247, 249, 252, 0.56);
+  --hero-veil-mid: rgba(247, 249, 252, 0.16);
+  --hero-veil-bot: rgba(247, 249, 252, 0.72);
+  --text-halo: rgba(247, 249, 252, 0.96);
+  --grid-line: rgba(0, 71, 255, 0.045);
+  --deck-back-1: #e8efff;
+  --deck-back-2: #dbe5ff;
 
   --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
   --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
@@ -21,6 +37,37 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --card-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --card-dur: 460ms;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #060d1e;
+  --surface: #0c1832;
+  --surface-alt: #122244;
+  --ink: #eef4ff;
+  --ink-muted: #9fb3d9;
+  --on-lime: #07142b;
+  --on-cobalt: #ffffff;
+  --cobalt: #1e64ff;
+  --cobalt-deep: #5a96ff;
+  --cobalt-soft: rgba(30, 100, 255, 0.18);
+  --lime: #c8ff2e;
+  --lime-hover: #d8ff61;
+  --line: rgba(148, 184, 255, 0.18);
+  --line-cobalt: rgba(90, 150, 255, 0.38);
+  --frame-border: rgba(120, 165, 255, 0.34);
+  --frame-shadow: #020612;
+  --header-bg: rgba(6, 13, 30, 0.84);
+  --footer-bg: #040916;
+  --glass-bg: rgba(12, 24, 50, 0.84);
+  --chip-bg: rgba(12, 24, 50, 0.92);
+  --hero-veil-top: rgba(6, 13, 30, 0.62);
+  --hero-veil-mid: rgba(6, 13, 30, 0.22);
+  --hero-veil-bot: rgba(6, 13, 30, 0.86);
+  --text-halo: rgba(6, 13, 30, 0.92);
+  --grid-line: rgba(59, 130, 255, 0.085);
+  --deck-back-1: #102042;
+  --deck-back-2: #162a54;
 }
 
 *,
@@ -80,10 +127,10 @@ textarea {
   left: 16px;
   z-index: 2000;
   background: var(--lime);
-  color: var(--ink);
+  color: var(--on-lime);
   font-weight: 700;
   padding: 10px 16px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--frame-border);
   border-radius: var(--radius-sm);
   transition: top 0.2s ease;
 }
@@ -144,9 +191,9 @@ p {
 
 .btn-primary {
   background-color: var(--cobalt);
-  color: var(--surface);
+  color: var(--on-cobalt);
   border-color: var(--cobalt);
-  box-shadow: 4px 4px 0 var(--ink);
+  box-shadow: 4px 4px 0 var(--frame-shadow);
 }
 
 .btn-primary:hover {
@@ -158,9 +205,9 @@ p {
 
 .btn-lime {
   background-color: var(--lime);
-  color: var(--ink);
-  border-color: var(--ink);
-  box-shadow: 4px 4px 0 var(--ink);
+  color: var(--on-lime);
+  border-color: var(--frame-border);
+  box-shadow: 4px 4px 0 var(--frame-shadow);
 }
 
 .btn-lime:hover {
@@ -172,34 +219,35 @@ p {
 .btn-outline {
   background-color: var(--surface);
   color: var(--ink);
-  border-color: var(--ink);
+  border-color: var(--frame-border);
 }
 
 .btn-outline:hover {
   background-color: var(--cobalt-soft);
   border-color: var(--cobalt);
-  color: var(--cobalt);
+  color: var(--cobalt-deep);
   transform: translate(-1px, -1px);
   box-shadow: 4px 4px 0 var(--cobalt);
 }
 
 .btn-on-blue {
   background-color: var(--lime);
-  color: var(--ink);
+  color: var(--on-lime);
   border-color: var(--lime);
-  box-shadow: 4px 4px 0 rgba(11, 27, 59, 0.45);
+  box-shadow: 4px 4px 0 rgba(4, 10, 26, 0.55);
 }
 
 .btn-on-blue:hover {
-  background-color: var(--surface);
-  border-color: var(--surface);
+  background-color: var(--on-cobalt);
+  color: var(--on-lime);
+  border-color: var(--on-cobalt);
   transform: translate(-2px, -2px);
   box-shadow: 6px 6px 0 var(--lime);
 }
 
 .btn-ghost-on-blue {
   background-color: transparent;
-  color: var(--surface);
+  color: var(--on-cobalt);
   border-color: rgba(255, 255, 255, 0.5);
 }
 
@@ -215,12 +263,12 @@ p {
   align-items: center;
   gap: 0.45rem;
   background-color: var(--lime);
-  color: var(--ink);
+  color: var(--on-lime);
   font-weight: 700;
   font-size: 0.86rem;
   padding: 0.34rem 0.72rem;
   border-radius: 999px;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--frame-border);
 }
 
 .mark-cobalt {
@@ -285,8 +333,8 @@ p {
 /* Subtle architectural grid background utility */
 .grid-paper {
   background-image:
-    linear-gradient(to right, rgba(0, 71, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 71, 255, 0.045) 1px, transparent 1px);
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: 40px 40px;
 }
 

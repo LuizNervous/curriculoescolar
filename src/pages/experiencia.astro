@@ -322,7 +322,7 @@ const total = timeline.length;
 
   .duolingo-card {
     background: var(--surface);
-    border: 2px solid var(--ink);
+    border: 2px solid var(--frame-border);
     border-radius: var(--radius-lg);
     padding: 1.6rem;
     box-shadow: 8px 8px 0 var(--cobalt);
@@ -401,7 +401,7 @@ const total = timeline.length;
     border-radius: var(--radius-sm);
     background: var(--paper);
     color: var(--ink);
-    border: 1.5px solid var(--ink);
+    border: 1.5px solid var(--frame-border);
     font-weight: 700;
     font-size: 0.86rem;
     cursor: pointer;
@@ -415,7 +415,7 @@ const total = timeline.length;
 
   .ctrl-btn:hover {
     background: var(--cobalt);
-    color: var(--surface);
+    color: var(--on-cobalt);
     border-color: var(--cobalt);
     transform: translate(-2px, -2px);
     box-shadow: 4px 4px 0 var(--lime);
@@ -428,8 +428,8 @@ const total = timeline.length;
 
   .ctrl-play[aria-pressed='true'] {
     background: var(--lime);
-    color: var(--ink);
-    border-color: var(--ink);
+    color: var(--on-lime);
+    border-color: var(--frame-border);
   }
 
   .timeline-deck {
@@ -479,7 +479,7 @@ const total = timeline.length;
 
   .step-pill.is-active {
     background: var(--surface);
-    border-color: var(--ink);
+    border-color: var(--frame-border);
     border-style: solid;
     box-shadow: 4px 4px 0 var(--cobalt);
     transform: translateY(-2px);
@@ -520,7 +520,7 @@ const total = timeline.length;
 
   .status-done .step-icon {
     background: var(--cobalt);
-    color: var(--surface);
+    color: var(--on-cobalt);
   }
 
   .status-current .step-icon {
@@ -550,7 +550,7 @@ const total = timeline.length;
 
   .status-next .step-icon {
     background: transparent;
-    color: var(--cobalt);
+    color: var(--cobalt-deep);
     border: 1.5px dashed var(--cobalt);
   }
 
@@ -595,7 +595,7 @@ const total = timeline.length;
   .deck-card {
     grid-area: 1 / 1;
     background: var(--surface);
-    border: 2px solid var(--ink);
+    border: 2px solid var(--frame-border);
     border-radius: var(--radius-lg);
     transform-origin: top left;
     transition:
@@ -638,8 +638,8 @@ const total = timeline.length;
     z-index: 3;
     transform: translate(20px, 18px) scale(0.985);
     opacity: 1;
-    background: var(--cobalt-soft);
-    border-color: rgba(11, 27, 59, 0.5);
+    background: var(--deck-back-1);
+    border-color: var(--line-cobalt);
     cursor: pointer;
   }
 
@@ -647,8 +647,8 @@ const total = timeline.length;
     z-index: 2;
     transform: translate(40px, 36px) scale(0.97);
     opacity: 1;
-    background: #dbe5ff;
-    border-color: rgba(11, 27, 59, 0.3);
+    background: var(--deck-back-2);
+    border-color: var(--line);
   }
 
   .deck-card[data-pos='3'] {
@@ -675,15 +675,15 @@ const total = timeline.length;
     align-items: flex-start;
     gap: 0.3rem;
     padding: clamp(1.5rem, 3vw, 2.2rem) 1.4rem;
-    border-right: 2px solid var(--ink);
+    border-right: 2px solid var(--frame-border);
     background: var(--cobalt);
-    color: var(--surface);
+    color: var(--on-cobalt);
     border-radius: calc(var(--radius-lg) - 2px) 0 0 calc(var(--radius-lg) - 2px);
   }
 
   .status-next .chapter-col {
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-lime);
   }
 
   .chapter-num {
@@ -692,6 +692,7 @@ const total = timeline.length;
     font-size: clamp(3.6rem, 6vw, 5rem);
     line-height: 0.9;
     letter-spacing: -0.05em;
+    color: inherit;
   }
 
   .chapter-of {
@@ -721,19 +722,19 @@ const total = timeline.length;
   }
 
   .badge-done {
-    background: var(--surface);
-    color: var(--cobalt-deep);
+    background: #ffffff;
+    color: #002ea8;
   }
 
   .badge-current {
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-lime);
   }
 
   .badge-next {
     background: transparent;
-    color: var(--ink);
-    border: 1.5px dashed var(--ink);
+    color: var(--on-lime);
+    border: 1.5px dashed var(--on-lime);
   }
 
   .badge-dot {
@@ -794,7 +795,7 @@ const total = timeline.length;
   }
 
   .shot {
-    border: 1.5px solid var(--ink);
+    border: 1.5px solid var(--frame-border);
     border-radius: var(--radius-sm);
     overflow: hidden;
     background: var(--surface);
@@ -828,7 +829,7 @@ const total = timeline.length;
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    border: 1px solid var(--ink);
+    border: 1px solid var(--frame-border);
   }
 
   .shot-dots i:nth-child(1) {
@@ -863,9 +864,9 @@ const total = timeline.length;
     background:
       linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
       linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
-      var(--ink);
+      var(--footer-bg);
     background-size: 24px 24px, 24px 24px, auto;
-    color: var(--surface);
+    color: #ffffff;
   }
 
   .ph-title {
@@ -913,7 +914,7 @@ const total = timeline.length;
     border-radius: var(--radius-sm);
     font-weight: 700;
     font-size: 0.88rem;
-    border: 1.5px solid var(--ink);
+    border: 1.5px solid var(--frame-border);
     transition:
       transform var(--card-dur) var(--card-ease),
       box-shadow var(--card-dur) var(--card-ease),
@@ -923,7 +924,7 @@ const total = timeline.length;
 
   .link-live {
     background: var(--cobalt);
-    color: var(--surface);
+    color: var(--on-cobalt);
     border-color: var(--cobalt);
   }
 
@@ -977,7 +978,7 @@ const total = timeline.length;
 
   .matrix-column {
     background: var(--surface);
-    border: 1.5px solid var(--ink);
+    border: 1.5px solid var(--frame-border);
     border-radius: var(--radius-md);
     padding: 1.5rem;
     box-shadow: 0 0 0 transparent;
@@ -1048,7 +1049,7 @@ const total = timeline.length;
   .lang-item {
     padding: 1.3rem 1.4rem;
     background: var(--paper);
-    border: 1.5px solid var(--ink);
+    border: 1.5px solid var(--frame-border);
     border-radius: var(--radius-md);
     box-shadow: 0 0 0 transparent;
   }
@@ -1079,8 +1080,8 @@ const total = timeline.length;
     padding: 0.22rem 0.65rem;
     border-radius: 999px;
     background: var(--lime);
-    color: var(--ink);
-    border: 1.5px solid var(--ink);
+    color: var(--on-lime);
+    border: 1.5px solid var(--frame-border);
   }
 
   .lang-item p {
@@ -1090,8 +1091,8 @@ const total = timeline.length;
 
   .next-step-panel {
     background: var(--cobalt);
-    color: var(--surface);
-    border: 2px solid var(--ink);
+    color: var(--on-cobalt);
+    border: 2px solid var(--frame-border);
     border-radius: var(--radius-lg);
     padding: 2rem;
     display: flex;
@@ -1113,7 +1114,7 @@ const total = timeline.length;
   }
 
   .next-step-panel h3 {
-    color: var(--surface);
+    color: var(--on-cobalt);
     font-size: clamp(1.5rem, 2.5vw, 1.95rem);
     margin-bottom: 0.85rem;
   }
@@ -1172,7 +1173,7 @@ const total = timeline.length;
       align-items: center;
       gap: 0.4rem 0.8rem;
       border-right: none;
-      border-bottom: 2px solid var(--ink);
+      border-bottom: 2px solid var(--frame-border);
       border-radius: calc(var(--radius-lg) - 2px) calc(var(--radius-lg) - 2px) 0 0;
       padding: 1.1rem 1.25rem;
     }

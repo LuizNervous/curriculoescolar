@@ -177,6 +177,14 @@ const { variant = 'waves' } = Astro.props;
     stroke-linejoin: round;
   }
 
+  :global([data-theme='dark']) .circuit-rail {
+    stroke: rgba(77, 148, 255, 0.22);
+  }
+
+  :global([data-theme='dark']) .wave-pulse {
+    opacity: 0.65;
+  }
+
   .circuit-pulse {
     stroke-width: 2.2;
     stroke-linecap: round;

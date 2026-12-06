@@ -308,8 +308,8 @@ const projectMap = Object.fromEntries(projects.map((p) => [p.id, p]));
     z-index: 1;
     pointer-events: none;
     background:
-      radial-gradient(circle at 24% 46%, rgba(247, 249, 252, 0.56) 0%, rgba(247, 249, 252, 0.16) 40%, rgba(247, 249, 252, 0) 72%),
-      linear-gradient(180deg, rgba(247, 249, 252, 0.08) 0%, rgba(247, 249, 252, 0) 68%, rgba(247, 249, 252, 0.72) 100%);
+      radial-gradient(circle at 24% 46%, var(--hero-veil-top) 0%, var(--hero-veil-mid) 40%, rgba(247, 249, 252, 0) 72%),
+      linear-gradient(180deg, rgba(247, 249, 252, 0) 0%, rgba(247, 249, 252, 0) 68%, var(--hero-veil-bot) 100%);
   }
 
   .hero-grid {
@@ -332,8 +332,8 @@ const projectMap = Object.fromEntries(projects.map((p) => [p.id, p]));
     align-items: center;
     gap: 0.55rem;
     padding: 0.42rem 0.9rem;
-    background: rgba(255, 255, 255, 0.9);
-    border: 1.5px solid var(--ink);
+    background: var(--chip-bg);
+    border: 1.5px solid var(--frame-border);
     border-radius: 999px;
     font-size: 0.88rem;
     font-weight: 600;
@@ -356,7 +356,7 @@ const projectMap = Object.fromEntries(projects.map((p) => [p.id, p]));
     letter-spacing: -0.035em;
     color: var(--ink);
     max-width: 11ch;
-    text-shadow: 0 2px 18px rgba(247, 249, 252, 0.85);
+    text-shadow: 0 2px 18px var(--text-halo);
   }
 
   .hero-subtitle {
@@ -365,8 +365,8 @@ const projectMap = Object.fromEntries(projects.map((p) => [p.id, p]));
     color: var(--ink);
     max-width: 48ch;
     text-shadow:
-      0 0 18px rgba(247, 249, 252, 0.96),
-      0 1px 6px rgba(247, 249, 252, 0.96);
+      0 0 18px var(--text-halo),
+      0 1px 6px var(--text-halo);
   }
 
   .hero-actions {
@@ -382,10 +382,10 @@ const projectMap = Object.fromEntries(projects.map((p) => [p.id, p]));
     flex-wrap: wrap;
     gap: 1.25rem 2.25rem;
     padding: 0.95rem 1.25rem;
-    background: rgba(247, 249, 252, 0.84);
+    background: var(--glass-bg);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    border: 1.5px solid rgba(11, 27, 59, 0.14);
+    border: 1.5px solid var(--line);
     border-radius: var(--radius-md);
   }
 
@@ -417,8 +417,8 @@ const projectMap = Object.fromEntries(projects.map((p) => [p.id, p]));
   .portrait-frame {
     border-radius: var(--radius-md);
     overflow: hidden;
-    border: 2.5px solid var(--ink);
-    background: var(--ink);
+    border: 2.5px solid var(--frame-border);
+    background: var(--footer-bg);
     box-shadow: 12px 12px 0 var(--cobalt);
     aspect-ratio: 3 / 4;
   }
@@ -438,10 +438,10 @@ const projectMap = Object.fromEntries(projects.map((p) => [p.id, p]));
     flex-direction: column;
     padding: 0.75rem 1rem;
     background: var(--lime);
-    color: var(--ink);
-    border: 2px solid var(--ink);
+    color: var(--on-lime);
+    border: 2px solid var(--frame-border);
     border-radius: var(--radius-sm);
-    box-shadow: 4px 4px 0 var(--ink);
+    box-shadow: 4px 4px 0 var(--frame-shadow);
     transform: rotate(-2deg);
   }
 
@@ -476,8 +476,8 @@ const projectMap = Object.fromEntries(projects.map((p) => [p.id, p]));
     display: inline-flex;
     align-items: center;
     gap: 0.65rem;
-    background: rgba(255, 255, 255, 0.92);
-    border: 1.5px solid var(--ink);
+    background: var(--chip-bg);
+    border: 1.5px solid var(--frame-border);
     border-radius: 999px;
     padding: 0.36rem 0.9rem;
   }
@@ -487,7 +487,7 @@ const projectMap = Object.fromEntries(projects.map((p) => [p.id, p]));
     height: 8px;
     border-radius: 50%;
     background: var(--lime);
-    border: 1.5px solid var(--ink);
+    border: 1.5px solid var(--frame-border);
   }
 
   .hud-label {
@@ -577,7 +577,7 @@ const projectMap = Object.fromEntries(projects.map((p) => [p.id, p]));
 
   .project-tab.is-active {
     background: var(--surface);
-    border-color: var(--ink);
+    border-color: var(--frame-border);
     box-shadow: 6px 6px 0 var(--lime);
     transform: translateX(6px);
   }
@@ -592,7 +592,7 @@ const projectMap = Object.fromEntries(projects.map((p) => [p.id, p]));
   }
 
   .tab-category {
-    color: var(--cobalt);
+    color: var(--cobalt-deep);
   }
 
   .tab-status {
@@ -606,7 +606,7 @@ const projectMap = Object.fromEntries(projects.map((p) => [p.id, p]));
 
   .project-tab.is-active .tab-status {
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-lime);
   }
 
   .tab-name {
@@ -625,7 +625,7 @@ const projectMap = Object.fromEntries(projects.map((p) => [p.id, p]));
   /* Project Viewer */
   .viewer-panel {
     background: var(--paper);
-    border: 2px solid var(--ink);
+    border: 2px solid var(--frame-border);
     border-radius: var(--radius-lg);
     overflow: hidden;
     box-shadow: 8px 8px 0 var(--cobalt);
@@ -670,7 +670,7 @@ const projectMap = Object.fromEntries(projects.map((p) => [p.id, p]));
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    border: 1.5px solid var(--ink);
+    border: 1.5px solid var(--frame-border);
   }
 
   .browser-dots span:nth-child(1) {
@@ -694,22 +694,22 @@ const projectMap = Object.fromEntries(projects.map((p) => [p.id, p]));
 
   .viewer-banner {
     padding: 1.6rem 1.7rem;
-    border-bottom: 2px solid var(--ink);
+    border-bottom: 2px solid var(--frame-border);
   }
 
   .tone-cobalt .viewer-banner {
     background: var(--cobalt);
-    color: var(--surface);
+    color: var(--on-cobalt);
   }
 
   .tone-lime .viewer-banner {
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-lime);
   }
 
   .tone-ink .viewer-banner {
-    background: var(--ink);
-    color: var(--surface);
+    background: var(--footer-bg);
+    color: #ffffff;
   }
 
   .banner-head {
@@ -829,7 +829,7 @@ const projectMap = Object.fromEntries(projects.map((p) => [p.id, p]));
   .filter-btn {
     padding: 0.55rem 1rem;
     border-radius: 999px;
-    border: 1.5px solid var(--ink);
+    border: 1.5px solid var(--frame-border);
     background: var(--surface);
     color: var(--ink);
     font-weight: 600;
@@ -850,8 +850,9 @@ const projectMap = Object.fromEntries(projects.map((p) => [p.id, p]));
 
   .filter-btn.is-active {
     background: var(--lime);
-    border-color: var(--ink);
-    box-shadow: 3px 3px 0 var(--ink);
+    color: var(--on-lime);
+    border-color: var(--frame-border);
+    box-shadow: 3px 3px 0 var(--frame-shadow);
   }
 
   .stack-layout {
@@ -871,7 +872,7 @@ const projectMap = Object.fromEntries(projects.map((p) => [p.id, p]));
     text-align: left;
     padding: 1.05rem 1.1rem;
     border-radius: var(--radius-md);
-    border: 1.5px solid var(--ink);
+    border: 1.5px solid var(--frame-border);
     background: var(--surface);
     display: flex;
     flex-direction: column;
@@ -888,8 +889,8 @@ const projectMap = Object.fromEntries(projects.map((p) => [p.id, p]));
 
   .skill-tile.is-selected {
     background: var(--cobalt);
-    color: var(--surface);
-    border-color: var(--ink);
+    color: var(--on-cobalt);
+    border-color: var(--frame-border);
     box-shadow: 6px 6px 0 var(--lime);
     transform: translate(-1px, -2px);
   }
@@ -920,9 +921,9 @@ const projectMap = Object.fromEntries(projects.map((p) => [p.id, p]));
     top: 96px;
     padding: 1.6rem;
     background: var(--surface);
-    border: 2px solid var(--ink);
+    border: 2px solid var(--frame-border);
     border-radius: var(--radius-lg);
-    box-shadow: 7px 7px 0 var(--ink);
+    box-shadow: 7px 7px 0 var(--frame-shadow);
   }
 
   .skill-inspector:hover {
@@ -950,10 +951,10 @@ const projectMap = Object.fromEntries(projects.map((p) => [p.id, p]));
     padding: 0.26rem 0.68rem;
     border-radius: 999px;
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-lime);
     font-size: 0.8rem;
     font-weight: 700;
-    border: 1.5px solid var(--ink);
+    border: 1.5px solid var(--frame-border);
     margin-bottom: 0.85rem;
   }
 
@@ -1000,13 +1001,13 @@ const projectMap = Object.fromEntries(projects.map((p) => [p.id, p]));
 
   .inspector-links :global(.jump-project-chip:hover) {
     background: var(--cobalt);
-    color: var(--surface);
+    color: var(--on-cobalt);
   }
 
   /* ===== COBALT HIGHLIGHT BAND ===== */
   .cobalt-band {
     background: var(--cobalt);
-    color: var(--surface);
+    color: var(--on-cobalt);
   }
 
   .cobalt-grid {
@@ -1028,7 +1029,7 @@ const projectMap = Object.fromEntries(projects.map((p) => [p.id, p]));
   }
 
   .cobalt-copy h2 {
-    color: var(--surface);
+    color: var(--on-cobalt);
     font-size: clamp(1.9rem, 3.6vw, 2.85rem);
     max-width: 17ch;
     margin-bottom: 1rem;
@@ -1056,8 +1057,8 @@ const projectMap = Object.fromEntries(projects.map((p) => [p.id, p]));
     border-radius: var(--radius-md);
     background: var(--surface);
     color: var(--ink);
-    border: 2px solid var(--ink);
-    box-shadow: 6px 6px 0 var(--ink);
+    border: 2px solid var(--frame-border);
+    box-shadow: 6px 6px 0 var(--frame-shadow);
   }
 
   .stat-box:hover {
@@ -1067,10 +1068,16 @@ const projectMap = Object.fromEntries(projects.map((p) => [p.id, p]));
 
   .stat-box.stat-lime {
     background: var(--lime);
+    color: var(--on-lime);
+  }
+
+  .stat-box.stat-lime .stat-number,
+  .stat-box.stat-lime .stat-caption {
+    color: var(--on-lime);
   }
 
   .stat-box.stat-lime:hover {
-    box-shadow: 9px 9px 0 var(--ink);
+    box-shadow: 9px 9px 0 var(--frame-shadow);
   }
 
   .stat-number {
@@ -1084,7 +1091,7 @@ const projectMap = Object.fromEntries(projects.map((p) => [p.id, p]));
     margin-top: 0.3rem;
     font-size: 0.92rem;
     font-weight: 500;
-    color: var(--ink);
+    color: var(--ink-muted);
   }
 
   @media (max-width: 960px) {
